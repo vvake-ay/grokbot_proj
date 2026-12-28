@@ -1,0 +1,466 @@
+/* Grok Bot 原子组件基础与交互态样式（零外部 Tailwind 扫描依赖） */
+
+@layer components {
+  /* ── PillButton ── */
+  .gb-pill-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border-radius: 9999px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    border: 1px solid transparent;
+    transition:
+      background-color 0.12s ease,
+      border-color 0.12s ease,
+      color 0.12s ease,
+      opacity 0.12s ease,
+      transform 0.16s cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .gb-pill-btn:focus-visible {
+    outline: 2px solid var(--grok-bot-text-accent);
+    outline-offset: 2px;
+  }
+
+  .gb-pill-btn:disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+  }
+
+  .gb-pill-btn:active:not(:disabled),
+  .gb-pill-btn[data-demo-pressed] {
+    transform: scale(0.96);
+  }
+
+  .gb-pill-btn--xs {
+    height: 26px;
+    padding: 0 10px;
+    font-size: 12px;
+    letter-spacing: -0.005em;
+  }
+
+  .gb-pill-btn--sm {
+    height: 30px;
+    padding: 0 12px;
+    font-size: 13px;
+    letter-spacing: -0.006em;
+  }
+
+  .gb-pill-btn--md {
+    height: 36px;
+    padding: 0 16px;
+    font-size: 13px;
+    letter-spacing: -0.006em;
+  }
+
+  .gb-pill-btn--primary {
+    background-color: var(--grok-bot-fill-emphasis);
+    color: var(--grok-bot-bubble-user-ink);
+    border-color: transparent;
+  }
+
+  .gb-pill-btn--primary:hover:not(:disabled) {
+    background-color: var(--grok-bot-rich-primary-hover);
+  }
+
+  .gb-pill-btn--secondary {
+    background-color: var(--grok-bot-bg-elevated);
+    color: var(--grok-bot-text-primary);
+    border-color: var(--grok-bot-border-default);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  }
+
+  .gb-pill-btn--secondary:hover:not(:disabled) {
+    background-color: var(--grok-bot-bg-hover);
+  }
+
+  .gb-pill-btn--ghost {
+    background-color: transparent;
+    color: var(--grok-bot-text-secondary);
+    border-color: transparent;
+  }
+
+  .gb-pill-btn--ghost:hover:not(:disabled) {
+    background-color: var(--grok-bot-bg-hover);
+    color: var(--grok-bot-text-primary);
+  }
+
+  .gb-pill-btn--danger {
+    background-color: color-mix(in srgb, var(--grok-bot-text-danger) 12%, transparent);
+    color: var(--grok-bot-text-danger);
+    border-color: color-mix(in srgb, var(--grok-bot-text-danger) 24%, transparent);
+  }
+
+  .gb-pill-btn--danger:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--grok-bot-text-danger) 18%, transparent);
+  }
+
+  /* ── CircleIconButton ── */
+  .gb-circle-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    padding: 0;
+    cursor: pointer;
+    user-select: none;
+    border: 0 solid transparent;
+    color: var(--grok-bot-text-primary);
+    transition:
+      background-color 0.12s ease,
+      border-color 0.12s ease,
+      color 0.12s ease,
+      opacity 0.12s ease,
+      transform 0.16s cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .gb-circle-btn:focus-visible {
+    outline: 2px solid var(--grok-bot-text-accent);
+    outline-offset: 2px;
+  }
+
+  .gb-circle-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .gb-circle-btn:active:not(:disabled),
+  .gb-circle-btn[data-demo-pressed] {
+    transform: scale(0.96);
+  }
+
+  .gb-circle-btn--elevated {
+    background-color: var(--grok-bot-bg-elevated);
+    box-shadow: var(--grok-shadow-circle-btn);
+  }
+
+  .gb-circle-btn--elevated:hover:not(:disabled) {
+    background-color: var(--grok-bot-bg-hover);
+  }
+
+  .gb-circle-btn--ghost {
+    background-color: transparent;
+    color: var(--grok-bot-text-secondary);
+  }
+
+  .gb-circle-btn--ghost:hover:not(:disabled) {
+    background-color: var(--grok-bot-bg-hover);
+    color: var(--grok-bot-text-primary);
+  }
+
+  /* ── ToggleSwitch ── */
+  .gb-toggle {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    border-radius: 9999px;
+    border: none;
+    padding: 2px;
+    cursor: pointer;
+    transition: background-color 0.18s ease, opacity 0.15s ease;
+    background-color: color-mix(in srgb, var(--grok-bot-text-primary) 18%, transparent);
+  }
+
+  .gb-toggle:focus-visible {
+    outline: 2px solid var(--grok-bot-text-accent);
+    outline-offset: 2px;
+  }
+
+  .gb-toggle[data-checked="true"] {
+    background-color: #16896a;
+  }
+
+  .dark .gb-toggle[data-checked="true"],
+  [data-theme="dark"] .gb-toggle[data-checked="true"],
+  [data-theme="cursor-dark"] .gb-toggle[data-checked="true"] {
+    background-color: #4cc79b;
+  }
+
+  .gb-toggle:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .gb-toggle__thumb {
+    display: block;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    border-radius: 9999px;
+    background-color: #ffffff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+  }
+
+  /* ── ReactionPill ── */
+  .gb-reaction-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-width: 22px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 9999px;
+    border: 0.5px solid var(--grok-bot-border-default);
+    background-color: var(--grok-bot-bg-elevated);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    font-size: 11px;
+    line-height: 1;
+    color: var(--grok-bot-text-secondary);
+    user-select: none;
+    transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.16s cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .gb-reaction-pill--compact {
+    width: 20px;
+    min-width: 20px;
+    padding: 0;
+  }
+
+  .gb-reaction-pill--interactive {
+    cursor: pointer;
+  }
+
+  .gb-reaction-pill--interactive:hover {
+    background-color: var(--grok-bot-bg-hover);
+  }
+
+  .gb-reaction-pill--interactive:active {
+    transform: scale(0.94);
+  }
+
+  .gb-reaction-pill--active {
+    background-color: var(--grok-bot-rich-accent-soft);
+    border-color: color-mix(in srgb, var(--grok-bot-rich-accent) 40%, transparent);
+    color: var(--grok-bot-rich-accent);
+  }
+
+  /* ── StatusBadge ── */
+  .gb-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 22px;
+    padding: 0 8px;
+    border-radius: 9999px;
+    font-size: 11.5px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    letter-spacing: -0.005em;
+  }
+
+  .gb-status-badge__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    flex-shrink: 0;
+    background-color: currentColor;
+  }
+
+  .gb-status-badge--working {
+    background-color: color-mix(in srgb, var(--mobile-phone-dot-active) 14%, transparent);
+    color: var(--mobile-phone-dot-active);
+  }
+
+  .gb-status-badge--control {
+    background-color: color-mix(in srgb, var(--grok-bot-text-warning) 14%, transparent);
+    color: var(--grok-bot-text-warning);
+  }
+
+  .gb-status-badge--success {
+    background-color: var(--grok-bot-rich-success-soft);
+    color: var(--grok-bot-text-success);
+  }
+
+  .gb-status-badge--danger {
+    background-color: color-mix(in srgb, var(--grok-bot-text-danger) 13%, transparent);
+    color: var(--grok-bot-text-danger);
+  }
+
+  .gb-status-badge--neutral {
+    background-color: var(--grok-bot-bg-tertiary);
+    color: var(--grok-bot-text-secondary);
+  }
+
+  /* ── Kbd ── */
+  .gb-kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--grok-bot-text-secondary);
+    background-color: var(--grok-bot-bg-tertiary);
+    border: 0.5px solid var(--grok-bot-border-default);
+    box-shadow: 0 1px 0 color-mix(in srgb, var(--grok-bot-border-default) 80%, transparent);
+    font-variant-numeric: tabular-nums;
+    user-select: none;
+  }
+
+  /* ── BotAvatar ── */
+  .gb-bot-avatar {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    line-height: 0;
+    user-select: none;
+  }
+
+  .gb-bot-avatar__ring {
+    position: absolute;
+    inset: var(--gb-avatar-ring-inset, -4px);
+    border-radius: 9999px;
+    pointer-events: none;
+    border: 1.5px solid var(--mobile-phone-working-outer, #65afe0);
+    animation: grok-working-ring-pulse 2s ease-in-out infinite;
+  }
+
+  .gb-bot-avatar__arc {
+    position: absolute;
+    inset: var(--gb-avatar-ring-inset, -4px);
+    border-radius: 9999px;
+    pointer-events: none;
+    border: 1.5px solid transparent;
+    border-top-color: var(--mobile-phone-working-outer, #65afe0);
+    animation: baby-grok-bot-spin 2.4s linear infinite;
+  }
+
+  .gb-bot-avatar__badge {
+    position: absolute;
+    top: -1px;
+    right: -1px;
+    border-radius: 9999px;
+    pointer-events: none;
+    box-shadow: 0 0 0 2px var(--grok-bot-bg-elevated);
+  }
+
+  /* ── 共享桌面端与移动端过渡 / 卡片 / 交互类（供三端与 Studio 壳统一复用） ── */
+  .mobile-no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .mobile-no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mobile-card-surface {
+    background-color: var(--grok-bot-rich-surface);
+    box-shadow: var(--grok-shadow-approval);
+  }
+
+  .mobile-inset-group {
+    background-color: var(--mobile-phone-primary-bg);
+    box-shadow:
+      0 0 0 0.5px var(--mobile-phone-bubble-border),
+      0 1px 2px rgba(0, 0, 0, 0.03);
+  }
+
+  .dark .mobile-inset-group,
+  [data-theme="cursor-dark"] .mobile-inset-group,
+  [data-theme="dark"] .mobile-inset-group {
+    box-shadow:
+      0 0 0 0.5px rgba(255, 255, 255, 0.07),
+      0 1px 3px rgba(0, 0, 0, 0.22);
+  }
+
+  /* 审批卡折叠过渡（grid-template-rows 0.38s） */
+  .mobile-collapse-grid {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows 0.38s cubic-bezier(0.2, 0, 0, 1), opacity 0.28s ease;
+    opacity: 1;
+  }
+
+  .mobile-collapse-grid[data-collapsed="true"] {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+
+  .mobile-collapse-grid > *,
+  .mobile-collapse-grid__inner {
+    overflow: hidden;
+    min-height: 0;
+  }
+
+  /* 桌面端审批卡展开与折叠 */
+  .gb-approval-expand {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    opacity: 0;
+  }
+
+  .gb-approval-expand[data-open="true"] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  .gb-approval-expand > * {
+    overflow: hidden;
+    min-height: 0;
+  }
+
+  /* 脉冲高亮（兼容 gb-approval-highlight 与 gb-highlight-pulse 命名） */
+  .gb-approval-highlight,
+  .gb-highlight-pulse {
+    animation: gb-approval-pulse 1.8s ease-in-out 2;
+  }
+
+  .animate-approval-highlight {
+    animation: mobile-approval-highlight 1.6s cubic-bezier(0.22, 1, 0.36, 1) 1;
+  }
+
+  /* 分割拖拽条 */
+  .gb-resize-handle {
+    position: relative;
+    width: 12px;
+    margin: 0 -6px;
+    flex-shrink: 0;
+    cursor: col-resize;
+    z-index: 20;
+    user-select: none;
+    touch-action: none;
+  }
+
+  .gb-resize-handle::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 1px;
+    transform: translateX(-50%);
+    background-color: var(--grok-bot-sidebar-separator);
+    transition: background-color 0.14s ease, width 0.14s ease;
+  }
+
+  .gb-resize-handle:hover::after,
+  .gb-resize-handle[data-dragging="true"]::after {
+    width: 2px;
+    background-color: color-mix(in srgb, var(--grok-bot-text-accent) 65%, transparent);
+  }
+
+  /* 云电脑教学录屏红框 */
+  .gb-teach-frame {
+    box-shadow: inset 0 0 0 2px var(--grok-bot-text-danger);
+  }
+}

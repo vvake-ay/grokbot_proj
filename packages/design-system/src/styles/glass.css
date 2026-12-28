@@ -1,5 +1,153 @@
-/* 毛玻璃材质占位：Wave 2 将填充完整桌面端与移动端 .ios-glass 规则 */
-.ios-glass {
-  backdrop-filter: blur(28px) saturate(150%);
-  -webkit-backdrop-filter: blur(28px) saturate(150%);
+/* Grok Bot 毛玻璃材质与投影层：1:1 还原 .ios-glass 及桌面/移动浮层表面 */
+
+@layer components {
+  /* ── iOS 液态毛玻璃（Liquid Glass — 实测原文还原） ── */
+  .ios-glass {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.72) 0%,
+      rgba(255, 255, 255, 0.52) 52%,
+      rgba(255, 255, 255, 0.38) 100%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.42);
+    -webkit-backdrop-filter: blur(28px) saturate(150%);
+    backdrop-filter: blur(28px) saturate(150%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.62),
+      inset 0 -1px 1px rgba(255, 255, 255, 0.12),
+      0 6px 16px rgba(31, 67, 91, 0.12),
+      0 1px 1px rgba(0, 0, 0, 0.06);
+    transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s var(--ease-snap);
+  }
+
+  .ios-glass::before {
+    content: "";
+    position: absolute;
+    inset: 0 9% auto;
+    height: 34%;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0.58;
+    background: radial-gradient(
+      at 50% 0px,
+      rgba(255, 255, 255, 0.46) 0%,
+      rgba(255, 255, 255, 0.2) 48%,
+      rgba(255, 255, 255, 0) 76%
+    );
+  }
+
+  @media (hover: hover) {
+    .ios-glass:hover {
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.78) 0%,
+        rgba(255, 255, 255, 0.58) 52%,
+        rgba(255, 255, 255, 0.44) 100%
+      );
+    }
+  }
+
+  .dark .ios-glass,
+  [data-theme="dark"] .ios-glass,
+  [data-theme="cursor-dark"] .ios-glass {
+    background: linear-gradient(
+      135deg,
+      rgba(44, 44, 44, 0.76) 0%,
+      rgba(30, 30, 30, 0.62) 48%,
+      rgba(24, 24, 24, 0.52) 100%
+    );
+    border-color: rgba(255, 255, 255, 0.11);
+    -webkit-backdrop-filter: blur(28px) saturate(150%);
+    backdrop-filter: blur(28px) saturate(150%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.13),
+      inset 0 -1px 1px rgba(0, 0, 0, 0.12),
+      0 5px 14px rgba(0, 0, 0, 0.14),
+      0 1px 1px rgba(0, 0, 0, 0.12);
+  }
+
+  .dark .ios-glass::before,
+  [data-theme="dark"] .ios-glass::before,
+  [data-theme="cursor-dark"] .ios-glass::before {
+    opacity: 0.5;
+    background: radial-gradient(
+      at 50% 0px,
+      rgba(255, 255, 255, 0.18) 0%,
+      rgba(255, 255, 255, 0.07) 52%,
+      rgba(255, 255, 255, 0) 76%
+    );
+  }
+
+  @media (hover: hover) {
+    .dark .ios-glass:hover,
+    [data-theme="dark"] .ios-glass:hover,
+    [data-theme="cursor-dark"] .ios-glass:hover {
+      background: linear-gradient(
+        135deg,
+        rgba(52, 52, 52, 0.82) 0%,
+        rgba(38, 38, 38, 0.68) 48%,
+        rgba(30, 30, 30, 0.58) 100%
+      );
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+  }
+
+  /* ── 顶部居中 Bot 标题药丸毛玻璃 ── */
+  .grok-title-glass {
+    background-color: var(--grok-bot-agent-title-fill);
+    -webkit-backdrop-filter: var(--grok-bot-agent-title-backdrop-filter, blur(28px) saturate(165%));
+    backdrop-filter: var(--grok-bot-agent-title-backdrop-filter, blur(28px) saturate(165%));
+    border: 0.5px solid var(--grok-bot-border-default);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  }
+
+  /* ── 抬升浮层毛玻璃（Popover / 快捷菜单 / 浮条） ── */
+  .grok-raised-glass {
+    background-color: var(--grok-bot-raised-fill);
+    -webkit-backdrop-filter: var(--grok-bot-raised-backdrop-filter, blur(20px) saturate(160%));
+    backdrop-filter: var(--grok-bot-raised-backdrop-filter, blur(20px) saturate(160%));
+    border: 0.5px solid var(--grok-bot-border-default);
+  }
+
+  /* ── 顶部条形轻毛玻璃 ── */
+  .grok-top-glass {
+    background-color: var(--grok-bot-chat-fill);
+    -webkit-backdrop-filter: var(--grok-bot-top-glass-backdrop-filter, blur(24px) saturate(120%));
+    backdrop-filter: var(--grok-bot-top-glass-backdrop-filter, blur(24px) saturate(120%));
+  }
+
+  /* ── 底部 Composer 渐变防文字硬切 ── */
+  .grok-composer-fade {
+    pointer-events: none;
+    background: linear-gradient(
+      to top,
+      var(--grok-bot-bg-editor) 0%,
+      color-mix(in srgb, var(--grok-bot-bg-editor) 92%, transparent) 38%,
+      color-mix(in srgb, var(--grok-bot-bg-editor) 52%, transparent) 72%,
+      transparent 100%
+    );
+  }
+
+  /* ── 阴影语义类 ── */
+  .grok-window-float {
+    box-shadow: var(--grok-shadow-window);
+  }
+
+  .grok-popover-shadow {
+    box-shadow: var(--grok-shadow-popover);
+  }
+
+  .grok-approval-shadow {
+    box-shadow: var(--grok-shadow-approval);
+  }
+
+  .grok-screen-shadow {
+    box-shadow: var(--grok-shadow-screen);
+  }
+
+  .grok-circle-btn-shadow {
+    box-shadow: var(--grok-shadow-circle-btn);
+  }
 }

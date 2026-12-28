@@ -1,7 +1,452 @@
-/* 设计令牌占位：Wave 2 将基于 docs/grok-bot-assets.json 填充完整双主题变量 */
-:root {
-  --grok-bot-bg-outer: #F8F8F6;
-  --grok-bot-bg-frame: #FBFBFB;
-  --grok-bot-bg-surface: #FCFCFC;
+/* Grok Bot 设计令牌：完整还原浅色/暗色双主题（实测自 docs/grok-bot-assets.json） */
+
+:root,
+[data-theme="light"],
+.baby-grok-bot {
+  color-scheme: light;
+
+  /* ── 字体栈 ── */
+  --font-system: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Inter", "SF Pro Display", var(--font-system);
+  --font-sans: "Inter", "SF Pro Text", var(--font-system);
+  --font-mono: "GeistMono", "SFMono-Regular", ui-monospace, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* ── 圆角阶梯 ── */
+  --radius-2xs: 2px;
+  --radius-xs: 4px;
+  --radius-sm: calc(0.5rem - 4px);
+  --radius-md: calc(0.5rem - 2px);
+  --radius-lg: 0.5rem;
+  --radius: 0.5rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.5rem;
+  --radius-full: 9999px;
+
+  /* ── 模糊阶梯 ── */
+  --blur-xs: 4px;
+  --blur-sm: 8px;
+  --blur-md: 12px;
+  --blur-lg: 16px;
+  --blur-xl: 24px;
+  --blur-2xl: 40px;
+  --blur-3xl: 64px;
+
+  /* ── 缓动与动效时长 ── */
+  --duration: 0.14s;
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out-spring: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-snap: cubic-bezier(0.2, 0, 0, 1);
+  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --grok-bot-reaction-notch: 11.5px;
+  --baby-grok-bot-land-scale: 0.97;
+
+  /* 实测 41 点弹簧采样曲线（峰值 1.078 @ 37.5%） */
+  --grok-spring-41: linear(
+    0 0%, 0.0334 2.5%, 0.1181 5%, 0.2337 7.5%, 0.3639 10%,
+    0.4963 12.5%, 0.6218 15%, 0.7346 17.5%, 0.8311 20%, 0.9102 22.5%,
+    0.9718 25%, 1.0172 27.5%, 1.0482 30%, 1.0672 32.5%, 1.0764 35%,
+    1.078 37.5%, 1.0743 40%, 1.0669 42.5%, 1.0575 45%, 1.0472 47.5%,
+    1.0369 50%, 1.0273 52.5%, 1.0188 55%, 1.0116 57.5%, 1.0057 60%,
+    1.0012 62.5%, 0.998 65%, 0.9958 67.5%, 0.9945 70%, 0.994 72.5%,
+    0.9939 75%, 0.9943 77.5%, 0.9949 80%, 0.9957 82.5%, 0.9965 85%,
+    0.9973 87.5%, 0.998 90%, 0.9987 92.5%, 0.9992 95%, 0.9996 97.5%,
+    1 100%
+  );
+
+  /* ── 浅色主题：营销站画布与基础别名 ── */
+  --grok-bot-bg-outer: #f8f8f6;
+  --grok-bot-bg-frame: #fbfbfb;
+  --grok-bot-bg-surface: #fcfcfc;
   --grok-bot-ink-primary: #111110;
+
+  /* ── 浅色主题：68 项 --grok-bot-* 生产变量 ── */
+  --grok-bot-text-primary: #0a0a0a;
+  --grok-bot-text-secondary: #0000008c;
+  --grok-bot-text-tertiary: #00000059;
+  --grok-bot-text-accent: #0a84ff;
+  --grok-bot-text-danger: #c0362c;
+  --grok-bot-text-success: #1f8a65;
+  --grok-bot-text-warning: #b26a00;
+
+  --grok-bot-bg-editor: #fcfcfc;
+  --grok-bot-bg-chrome: #fbfbfb;
+  --grok-bot-bg-elevated: #fcfcfc;
+  --grok-bot-bg-card: #0000000a;
+  --grok-bot-bg-tertiary: #0000000d;
+  --grok-bot-bg-active: #00000014;
+  --grok-bot-bg-hover: #0000000a;
+  --grok-bot-border-default: #0000001a;
+
+  --grok-bot-fill-emphasis: #111110;
+  --grok-bot-fill-secondary: #1010000a;
+  --grok-bot-fill-accent: #006ceb;
+
+  --grok-bot-bubble-user: #111110;
+  --grok-bot-bubble-user-ink: #ffffff;
+  --grok-bot-bubble-agent: #1010000a;
+
+  --grok-bot-sidebar-width: 280px;
+  --grok-bot-sidebar-inset: 0px;
+  --grok-bot-sidebar-radius: 0px;
+  --grok-bot-toolbar-height: 44px;
+  --grok-bot-titlebar-inset: 52px;
+
+  --grok-bot-sidebar-tint: #fbfbfb59;
+  --grok-bot-sidebar-tint-opacity: 1;
+  --grok-bot-sidebar-backdrop-filter: none;
+  --grok-bot-sidebar-text-primary: #141414;
+  --grok-bot-sidebar-text-secondary: #14141499;
+  --grok-bot-sidebar-text-tertiary: #14141466;
+  --grok-bot-sidebar-separator: #14141426;
+  --grok-bot-sidebar-hover: #0a0a0a0a;
+  --grok-bot-sidebar-selected: #0a0a0a0e;
+
+  --grok-bot-chat-fill: color-mix(in srgb, var(--grok-bot-bg-elevated) 86%, transparent);
+  --grok-bot-shared-substrate: #fcfcfca6;
+  --grok-bot-glass-backdrop-filter: blur(80px) saturate(180%);
+  --grok-bot-top-glass-backdrop-filter: blur(24px) saturate(120%);
+  --grok-bot-raised-fill: color-mix(in srgb, var(--grok-bot-bg-elevated) 70%, transparent);
+  --grok-bot-raised-backdrop-filter: blur(20px) saturate(160%);
+  --grok-bot-agent-title-fill: color-mix(in srgb, var(--grok-bot-bg-elevated) 78%, transparent);
+  --grok-bot-agent-title-backdrop-filter: blur(28px) saturate(165%);
+
+  --grok-bot-current-agent-tint: var(--grok-bot-bg-editor);
+  --grok-bot-current-agent-bubble: #156e7a;
+  --grok-bot-current-agent-bubble-ink: #ffffff;
+  --grok-bot-current-agent-accent: #156e7a;
+  --grok-bot-current-agent-coat: #885cf5;
+
+  --grok-bot-rich-ink: #1c1c1c;
+  --grok-bot-rich-ink-2: #1c1c1cad;
+  --grok-bot-rich-ink-3: #1c1c1c8f;
+  --grok-bot-rich-ink-4: #1c1c1c66;
+  --grok-bot-rich-surface: #ffffff;
+  --grok-bot-rich-ring: #1c1c1c1f;
+  --grok-bot-rich-divider: #1c1c1c14;
+  --grok-bot-rich-hairline: #1c1c1c0f;
+  --grok-bot-rich-shadow: #1c1c1c09;
+  --grok-bot-rich-fill: #1c1c1c0f;
+  --grok-bot-rich-fill-hover: #1c1c1c1a;
+  --grok-bot-rich-primary: #1c1c1c;
+  --grok-bot-rich-primary-hover: #363636;
+  --grok-bot-rich-on-primary: #fcfcfc;
+  --grok-bot-rich-accent: #1680f3;
+  --grok-bot-rich-accent-soft: #1e86fc2b;
+  --grok-bot-rich-success-soft: #14c16f17;
+  --grok-bot-rich-success-ink: #00854a;
+  --grok-bot-rich-visa: #1434cb;
+
+  /* ── 状态徽标与未读/审批指示色 ── */
+  --grok-bot-unread-dot: #1f6feb;
+  --grok-bot-approval-dot: #f19d38;
+  --grok-bot-diff-add: #1f8a65;
+  --grok-bot-diff-del: #cf2d56;
+
+  /* ── Cursor 体系别名 ── */
+  --cursor-text-primary: var(--grok-bot-text-primary);
+  --cursor-text-secondary: var(--grok-bot-text-secondary);
+  --cursor-text-tertiary: var(--grok-bot-text-tertiary);
+  --cursor-text-accent: var(--grok-bot-text-accent);
+  --cursor-bg-editor: var(--grok-bot-bg-editor);
+  --cursor-bg-chrome: var(--grok-bot-bg-chrome);
+  --cursor-bg-elevated: var(--grok-bot-bg-elevated);
+  --cursor-bg-card: var(--grok-bot-bg-card);
+  --cursor-bg-tertiary: var(--grok-bot-bg-tertiary);
+  --cursor-bg-active: var(--grok-bot-bg-active);
+  --cursor-bg-hover: var(--grok-bot-bg-hover);
+  --cursor-bg-input: var(--grok-bot-bg-elevated);
+  --cursor-icon-accent-primary: #0a84ff;
+  --cursor-font-family-sans: var(--font-system);
+  --cursor-font-weight-medium: 500;
+  --cursor-font-weight-semibold: 600;
+
+  /* ── 浅色主题：阴影变量 ── */
+  --grok-shadow-window: 0 14px 40px rgba(0, 0, 0, 0.16), 0 0 0 0.5px rgba(0, 0, 0, 0.05);
+  --grok-shadow-popover: 0 1px 2px rgba(0, 0, 0, 0.06), 0 14px 36px -10px rgba(0, 0, 0, 0.28);
+  --grok-shadow-approval: 0 0 0 0.5px var(--grok-bot-rich-ring), 0 2px 8px var(--grok-bot-rich-shadow);
+  --grok-shadow-screen: 0 20px 52px -16px rgba(0, 0, 0, 0.35);
+  --grok-shadow-circle-btn: inset 0 0 0 0.5px var(--grok-bot-border-default), 0 1px 2px rgba(0, 0, 0, 0.06);
+
+  /* ── 浅色主题：20 项 --mobile-phone-* 变量 ── */
+  --mobile-phone-bg: #f8f8f6;
+  --mobile-phone-text: #1f211d;
+  --mobile-phone-text-primary: #000000d1;
+  --mobile-phone-text-soft: #000000b3;
+  --mobile-phone-muted: #00000061;
+  --mobile-phone-section-label: #0000007a;
+  --mobile-phone-row-border: #00000009;
+  --mobile-phone-dot: #00000033;
+  --mobile-phone-dot-active: #278dcc;
+  --mobile-phone-working-outer: #65afe0;
+  --mobile-phone-control-bg: #0000000a;
+  --mobile-phone-control-text: #00000094;
+  --mobile-phone-placeholder: #0000004d;
+  --mobile-phone-primary-bg: #ffffffeb;
+  --mobile-phone-bubble-bg: #f2f2f0e6;
+  --mobile-phone-bubble-border: #00000009;
+  --mobile-phone-link: #2b7fa3;
+  --mobile-phone-green: #16896a;
+  --mobile-phone-red: #c73d59;
+  --mobile-phone-blue: #5c9fc5;
+
+  /* ── 移动端卡片叠层视觉变量 ── */
+  --mobile-loop-card-bg: linear-gradient(135deg, #ffffffd1 0%, #f6f6f3b3 52%, #e8e9e69e 100%);
+  --mobile-loop-card-border: #00000012;
+  --mobile-loop-card-shadow: 0 18px 46px #30364029;
+  --mobile-loop-text-strong: #121311e0;
+  --mobile-loop-text: #121311c2;
+  --mobile-loop-text-muted: #1213118f;
+  --mobile-loop-text-ter: #12131166;
+  --mobile-loop-pill-bg: #12131112;
+  --mobile-loop-pill-text: #1213119e;
+  --mobile-loop-diff-green: #167d5e;
+  --mobile-loop-diff-red: #c83e55;
+
+  /* ── 滚动条颜色 ── */
+  --grok-scrollbar-thumb: rgba(0, 0, 0, 0.16);
+  --grok-scrollbar-thumb-hover: rgba(0, 0, 0, 0.28);
+}
+
+/* ── 暗色主题（cursor-dark / dark / .dark） ── */
+[data-theme="cursor-dark"],
+[data-theme="dark"],
+.dark,
+.baby-grok-bot[data-theme="cursor-dark"] {
+  color-scheme: dark;
+
+  --grok-bot-bg-outer: #131211;
+  --grok-bot-bg-frame: #141414;
+  --grok-bot-bg-surface: #1c1c1c;
+  --grok-bot-ink-primary: #f2f2f2;
+
+  /* ── 54 项暗色 --grok-bot-* 生产变量 ── */
+  --grok-bot-text-primary: #f2f2f2;
+  --grok-bot-text-secondary: #ffffff94;
+  --grok-bot-text-tertiary: #ffffff5c;
+  --grok-bot-text-accent: #64b5ff;
+  --grok-bot-text-danger: #ff6b5e;
+  --grok-bot-text-success: #4cc79b;
+  --grok-bot-text-warning: #e8a33d;
+
+  --grok-bot-bg-editor: #1c1c1c;
+  --grok-bot-bg-chrome: #141414;
+  --grok-bot-bg-elevated: #262626;
+  --grok-bot-bg-card: #ffffff0f;
+  --grok-bot-bg-tertiary: #ffffff12;
+  --grok-bot-bg-active: #ffffff1f;
+  --grok-bot-bg-hover: #ffffff0f;
+  --grok-bot-border-default: #ffffff1f;
+
+  --grok-bot-fill-emphasis: #f0f0f0;
+  --grok-bot-fill-secondary: #ffffff0f;
+  --grok-bot-fill-accent: #64b5ff;
+
+  --grok-bot-bubble-user: #ecece8;
+  --grok-bot-bubble-user-ink: #141414;
+  --grok-bot-bubble-agent: #ffffff0f;
+
+  --grok-bot-shared-substrate: #1c1c1a9e;
+  --grok-bot-raised-fill: color-mix(in srgb, var(--grok-bot-bg-elevated) 68%, transparent);
+  --grok-bot-agent-title-fill: color-mix(in srgb, var(--grok-bot-bg-elevated) 76%, transparent);
+  --grok-bot-agent-title-backdrop-filter: blur(28px) saturate(150%);
+  --grok-bot-sidebar-tint: #14141447;
+  --grok-bot-chat-fill: color-mix(in srgb, var(--grok-bot-bg-elevated) 84%, transparent);
+  --grok-bot-sidebar-text-primary: #ffffffe6;
+  --grok-bot-sidebar-text-secondary: #ffffff8c;
+  --grok-bot-sidebar-text-tertiary: #ffffff52;
+  --grok-bot-sidebar-separator: #ffffff1f;
+  --grok-bot-sidebar-hover: #ffffff0d;
+  --grok-bot-sidebar-selected: #ffffff13;
+
+  --grok-bot-rich-ink: #f2f2f2;
+  --grok-bot-rich-ink-2: #f2f2f2ad;
+  --grok-bot-rich-ink-3: #f2f2f285;
+  --grok-bot-rich-ink-4: #f2f2f25c;
+  --grok-bot-rich-surface: #262626;
+  --grok-bot-rich-ring: #ffffff1a;
+  --grok-bot-rich-divider: #ffffff14;
+  --grok-bot-rich-hairline: #ffffff12;
+  --grok-bot-rich-shadow: #0000004d;
+  --grok-bot-rich-fill: #ffffff12;
+  --grok-bot-rich-fill-hover: #ffffff1c;
+  --grok-bot-rich-primary: #f2f2f2;
+  --grok-bot-rich-primary-hover: #dcdcdc;
+  --grok-bot-rich-on-primary: #1c1c1c;
+  --grok-bot-rich-accent: #3b93f5;
+  --grok-bot-rich-accent-soft: #3b93f53d;
+  --grok-bot-rich-success-soft: #4cc79b24;
+  --grok-bot-rich-success-ink: #4cc79b;
+  --grok-bot-rich-visa: #ffffff;
+
+  --grok-bot-diff-add: #4cc79b;
+  --grok-bot-diff-del: #ff8096;
+
+  /* ── 暗色主题：20 项 --mobile-phone-* 变量 ── */
+  --mobile-phone-bg: #1e1e1e;
+  --mobile-phone-text: #f4f0e8;
+  --mobile-phone-text-primary: #ffffffdb;
+  --mobile-phone-text-soft: #ffffffb3;
+  --mobile-phone-muted: #ffffff6b;
+  --mobile-phone-section-label: #ffffff7a;
+  --mobile-phone-row-border: #ffffff0e;
+  --mobile-phone-dot: #ffffff33;
+  --mobile-phone-dot-active: #5eb8ed;
+  --mobile-phone-working-outer: #83c8f0;
+  --mobile-phone-control-bg: #ffffff14;
+  --mobile-phone-control-text: #ffffffad;
+  --mobile-phone-placeholder: #ffffff57;
+  --mobile-phone-primary-bg: #ffffff0f;
+  --mobile-phone-bubble-bg: #ffffff13;
+  --mobile-phone-bubble-border: #ffffff0f;
+  --mobile-phone-link: #7fbede;
+  --mobile-phone-green: #5cc29a;
+  --mobile-phone-red: #e16c85;
+  --mobile-phone-blue: #79b7d8;
+
+  /* ── 移动端卡片叠层暗色变量 ── */
+  --mobile-loop-card-bg: linear-gradient(135deg, #24221fb3, #0c0c0a8c);
+  --mobile-loop-card-border: #ffffff2e;
+  --mobile-loop-card-shadow: 0 18px 46px #00000057;
+  --mobile-loop-text-strong: #ffffffdb;
+  --mobile-loop-text: #ffffffd1;
+  --mobile-loop-text-muted: #ffffffa3;
+  --mobile-loop-text-ter: #ffffff7a;
+  --mobile-loop-pill-bg: #ffffff2e;
+  --mobile-loop-pill-text: #ffffffc2;
+  --mobile-loop-diff-green: #6ee7a8;
+  --mobile-loop-diff-red: #ff8096;
+
+  /* ── 暗色阴影与滚动条 ── */
+  --grok-shadow-window: 0 16px 44px rgba(0, 0, 0, 0.42), 0 0 0 0.5px rgba(255, 255, 255, 0.08);
+  --grok-shadow-popover: 0 1px 2px rgba(0, 0, 0, 0.24), 0 14px 36px -10px rgba(0, 0, 0, 0.55);
+  --grok-shadow-circle-btn: inset 0 0 0 0.5px var(--grok-bot-border-default), 0 1px 2px rgba(0, 0, 0, 0.24);
+  --grok-scrollbar-thumb: rgba(255, 255, 255, 0.16);
+  --grok-scrollbar-thumb-hover: rgba(255, 255, 255, 0.28);
+}
+
+/* ── Tailwind v4 安全基础层（严禁在无层级顶层写 * { margin: 0; padding: 0; }） ── */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    font-family: var(--font-sans);
+    color: var(--grok-bot-text-primary);
+    background-color: var(--grok-bot-bg-outer);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font-family: inherit;
+    color: inherit;
+  }
+
+  /* 极细自定义滚动条 */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--grok-scrollbar-thumb);
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--grok-scrollbar-thumb-hover);
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--grok-scrollbar-thumb) transparent;
+  }
+}
+
+/* ── 实用排版与容器类 ── */
+@layer components {
+  .mobile-phone-screen {
+    background-color: var(--mobile-phone-bg);
+    color: var(--mobile-phone-text);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .grok-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: var(--grok-scrollbar-thumb) transparent;
+  }
+
+  .grok-scrollbar::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .grok-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .grok-scrollbar::-webkit-scrollbar-thumb {
+    background-color: var(--grok-scrollbar-thumb);
+    border-radius: 9999px;
+  }
+
+  .grok-scrollbar::-webkit-scrollbar-thumb:hover {
+    background-color: var(--grok-scrollbar-thumb-hover);
+  }
+
+  .grok-bot-mark__head,
+  .grok-bot-mark__eye {
+    transition: fill 0.6s ease;
+  }
+
+  .grok-unread-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 9999px;
+    background-color: var(--grok-bot-unread-dot, #1f6feb);
+    box-shadow: 0 0 0 2px var(--grok-bot-bg-elevated);
+  }
+
+  .grok-approval-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 9999px;
+    background-color: var(--grok-bot-approval-dot, #f19d38);
+    box-shadow: 0 0 0 2px var(--grok-bot-bg-elevated);
+  }
+}
+
+/* ── 无障碍动效降级 ── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.12s !important;
+    scroll-behavior: auto !important;
+  }
 }

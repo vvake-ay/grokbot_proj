@@ -1,5 +1,75 @@
 @import "tailwindcss";
 @source "../../../packages/design-system/src";
-@import "@grok-bot/design-system/styles/tokens.css";
-@import "@grok-bot/design-system/styles/glass.css";
-@import "@grok-bot/design-system/styles/keyframes.css";
+@import "@grok-bot/design-system/styles/index.css";
+
+@layer components {
+  .gb-desktop-root {
+    font-family: var(--font-sans);
+    color: var(--grok-bot-text-primary);
+    background-color: var(--grok-bot-bg-outer);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .gb-approval-expand {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    opacity: 0;
+  }
+
+  .gb-approval-expand[data-open="true"] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  .gb-approval-expand > div {
+    overflow: hidden;
+  }
+
+  .gb-approval-highlight {
+    animation: gb-approval-pulse 1.8s ease-in-out 2;
+  }
+
+  .gb-resize-handle {
+    position: relative;
+    width: 12px;
+    margin: 0 -6px;
+    flex-shrink: 0;
+    cursor: col-resize;
+    z-index: 20;
+    user-select: none;
+    touch-action: none;
+  }
+
+  .gb-resize-handle::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 1px;
+    transform: translateX(-50%);
+    background-color: var(--grok-bot-sidebar-separator);
+    transition: background-color 0.14s ease, width 0.14s ease;
+  }
+
+  .gb-resize-handle:hover::after,
+  .gb-resize-handle[data-dragging="true"]::after {
+    width: 2px;
+    background-color: color-mix(in srgb, var(--grok-bot-text-accent) 65%, transparent);
+  }
+
+  .gb-teach-frame {
+    box-shadow: inset 0 0 0 2px var(--grok-bot-text-danger);
+  }
+}
+
+@keyframes gb-approval-pulse {
+  0%,
+  100% {
+    box-shadow: var(--grok-shadow-approval), 0 0 0 0 color-mix(in srgb, var(--grok-bot-text-accent) 0%, transparent);
+  }
+  50% {
+    box-shadow: var(--grok-shadow-approval), 0 0 0 4px color-mix(in srgb, var(--grok-bot-text-accent) 32%, transparent);
+  }
+}

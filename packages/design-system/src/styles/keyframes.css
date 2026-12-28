@@ -1,1 +1,367 @@
-/* 关键帧动效占位：Wave 2 将填充 baby-grok-bot-* 关键帧与弹簧曲线 */
+/* Grok Bot 关键帧与语义动效类：1:1 还原官方实测 @keyframes 与 41 点 linear() 弹簧 */
+
+/* ── 消息入场与落地 ── */
+@keyframes baby-grok-bot-entry-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0px);
+  }
+}
+
+@keyframes baby-grok-bot-message-land {
+  0% {
+    transform: translateY(8px) scale(var(--baby-grok-bot-land-scale, 0.97));
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* ── 侧栏行滑入 ── */
+@keyframes baby-grok-bot-row-enter {
+  0% {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0px);
+  }
+}
+
+/* ── 回执勾选与待定标签 ── */
+@keyframes baby-grok-bot-receipt-check {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes baby-grok-bot-pending-label-in {
+  0% {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0px);
+  }
+}
+
+/* ── 打字呼吸三点 ── */
+@keyframes baby-grok-bot-typing-dot {
+  0%,
+  55%,
+  100% {
+    opacity: 0.25;
+  }
+  25% {
+    opacity: 0.7;
+  }
+}
+
+/* ── 柔和低速旋转 ── */
+@keyframes baby-grok-bot-spin {
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* ── 云电脑 Agent 自主轨迹光标 ── */
+@keyframes baby-grok-bot-portal-agent-cursor {
+  0% {
+    opacity: 0;
+    top: 12%;
+    left: 34%;
+  }
+  8% {
+    opacity: 1;
+  }
+  20% {
+    top: 24%;
+    left: 52%;
+  }
+  36% {
+    top: 36%;
+    left: 38%;
+  }
+  52% {
+    top: 48%;
+    left: 58%;
+  }
+  68% {
+    top: 60%;
+    left: 42%;
+  }
+  84% {
+    top: 72%;
+    left: 54%;
+  }
+  100% {
+    opacity: 1;
+    top: 78%;
+    left: 38%;
+  }
+}
+
+/* ── 富卡片、淡入与反应凹槽 ── */
+@keyframes baby-grok-bot-rich-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes baby-grok-bot-rich-fade-in {
+  0% {
+    opacity: 0;
+  }
+}
+
+@keyframes baby-grok-bot-rich-arrive {
+  0% {
+    opacity: 0;
+  }
+}
+
+@keyframes baby-grok-bot-reaction-pop {
+  0% {
+    transform: scale(0);
+  }
+}
+
+@keyframes baby-grok-bot-reaction-fade {
+  0% {
+    opacity: 0;
+  }
+}
+
+@keyframes baby-grok-bot-notch-open {
+  0% {
+    --grok-bot-reaction-notch: 0px;
+  }
+}
+
+@keyframes baby-grok-bot-mount-fade {
+  0% {
+    opacity: 0;
+  }
+}
+
+/* ── 语音波形、骨架屏与脉冲呼吸 ── */
+@keyframes waveform {
+  0%,
+  100% {
+    height: calc(var(--bar-h, 100%) * 0.4);
+  }
+  50% {
+    height: var(--bar-h, 100%);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0px;
+  }
+  100% {
+    background-position: -200% 0px;
+  }
+}
+
+@keyframes gc-breathe {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+@keyframes gc-pulse {
+  100% {
+    stroke-dashoffset: -260px;
+  }
+}
+
+@keyframes gc-screen-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0px);
+  }
+}
+
+@keyframes gc-skeleton {
+  0% {
+    background-position: 100% 0px;
+  }
+  100% {
+    background-position: 0px 0px;
+  }
+}
+
+/* ── 工作态外环温和呼吸 ── */
+@keyframes grok-working-ring-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.06);
+  }
+}
+
+/* ── 桌面端审批卡脉冲高亮 ── */
+@keyframes gb-approval-pulse {
+  0%,
+  100% {
+    box-shadow:
+      var(--grok-shadow-approval),
+      0 0 0 0 color-mix(in srgb, var(--grok-bot-text-accent) 0%, transparent);
+  }
+  50% {
+    box-shadow:
+      var(--grok-shadow-approval),
+      0 0 0 4px color-mix(in srgb, var(--grok-bot-text-accent) 32%, transparent);
+  }
+}
+
+/* ── 移动端推送定位审批卡脉冲高亮 ── */
+@keyframes mobile-approval-highlight {
+  0% {
+    box-shadow:
+      0 0 0 0.5px var(--grok-bot-rich-ring),
+      0 0 0 0px color-mix(in srgb, var(--grok-bot-text-warning) 55%, transparent),
+      0 4px 16px rgba(241, 157, 56, 0.18);
+  }
+  45% {
+    box-shadow:
+      0 0 0 1.5px var(--grok-bot-text-warning),
+      0 0 0 6px color-mix(in srgb, var(--grok-bot-text-warning) 20%, transparent),
+      0 8px 24px rgba(241, 157, 56, 0.26);
+  }
+  100% {
+    box-shadow:
+      0 0 0 0.5px var(--grok-bot-rich-ring),
+      0 2px 8px var(--grok-bot-rich-shadow);
+  }
+}
+
+@layer components {
+  /* ── 语义动效类 ── */
+  .animate-entry-enter {
+    animation: baby-grok-bot-entry-enter 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-message-land {
+    transform-origin: 0 100%;
+    animation: baby-grok-bot-message-land 0.36s cubic-bezier(0.2, 0, 0, 1) both;
+  }
+
+  .animate-row-enter {
+    animation: baby-grok-bot-row-enter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-receipt-check {
+    animation: baby-grok-bot-receipt-check 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-pending-label-in {
+    animation: baby-grok-bot-pending-label-in 0.35s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  }
+
+  .animate-rich-pop {
+    animation: baby-grok-bot-rich-pop 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-reaction-pop {
+    animation:
+      0.5s var(--grok-spring-41) 0.14s 1 normal both running baby-grok-bot-reaction-pop,
+      0.14s ease-out 0.14s 1 normal both running baby-grok-bot-reaction-fade;
+  }
+
+  .animate-notch-open {
+    animation: 0.5s var(--grok-spring-41) 0.14s 1 normal both running baby-grok-bot-notch-open;
+  }
+
+  .animate-typing-dot {
+    animation: baby-grok-bot-typing-dot 1.3s ease-in-out infinite;
+  }
+
+  .animate-bot-spin {
+    animation: baby-grok-bot-spin 2.4s linear infinite;
+  }
+
+  .animate-waveform {
+    animation: waveform 0.9s ease-in-out infinite;
+  }
+
+  .animate-shimmer {
+    background-image: linear-gradient(
+      90deg,
+      var(--grok-bot-bg-card) 0%,
+      var(--grok-bot-bg-active) 50%,
+      var(--grok-bot-bg-card) 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.4s linear infinite;
+  }
+
+  .animate-breathe {
+    animation: gc-breathe 1.6s ease-in-out infinite;
+  }
+
+  .animate-gc-pulse {
+    animation: gc-pulse 1.8s linear infinite;
+  }
+
+  .animate-agent-cursor {
+    animation: baby-grok-bot-portal-agent-cursor 2.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+
+  .animate-working-ring {
+    animation: grok-working-ring-pulse 2s ease-in-out infinite;
+  }
+
+  /* ── 按压缩放类 ── */
+  .press-scale-btn {
+    transition: transform 0.16s cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .press-scale-btn:active:not(:disabled),
+  .press-scale-btn[data-demo-pressed] {
+    transform: scale(0.96);
+  }
+
+  .press-scale-row {
+    transition: transform 0.16s cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .press-scale-row:active:not(:disabled),
+  .press-scale-row[data-demo-pressed] {
+    transform: scale(0.97);
+  }
+
+  .press-scale-card {
+    transition: transform 0.16s cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .press-scale-card:active:not(:disabled),
+  .press-scale-card[data-demo-pressed] {
+    transform: scale(0.99);
+  }
+}

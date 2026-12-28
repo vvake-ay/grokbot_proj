@@ -2,6 +2,175 @@
 @source "../../../packages/design-system/src";
 @source "../../desktop/src";
 @source "../../mobile/src";
-@import "@grok-bot/design-system/styles/tokens.css";
-@import "@grok-bot/design-system/styles/glass.css";
-@import "@grok-bot/design-system/styles/keyframes.css";
+@import "@grok-bot/design-system/styles/index.css";
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    background-color: var(--grok-bot-bg-outer);
+    color: var(--grok-bot-text-primary);
+  }
+}
+
+@layer components {
+  /* Studio 顶部 44px 极简控制栏（-webkit- 必须置于标准 backdrop-filter 之前，避免 Vite 8 压缩丢弃标准属性） */
+  .studio-toolbar {
+    height: 44px;
+    background-color: color-mix(in srgb, var(--grok-bot-bg-outer) 90%, transparent);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    backdrop-filter: blur(20px) saturate(160%);
+    border-bottom: 1px solid var(--grok-bot-border-default);
+  }
+
+  /* Studio 画布微弱径向光晕（温润克制，不抢产品风头） */
+  .studio-canvas-bg {
+    background-color: var(--grok-bot-bg-outer);
+    background-image: radial-gradient(
+      ellipse 80% 55% at 50% 0%,
+      color-mix(in srgb, var(--grok-bot-text-primary) 2.5%, transparent),
+      transparent 70%
+    );
+  }
+
+  [data-theme="dark"] .studio-canvas-bg,
+  .dark .studio-canvas-bg {
+    background-image: radial-gradient(
+      ellipse 80% 55% at 50% 0%,
+      rgba(255, 255, 255, 0.032),
+      transparent 72%
+    );
+  }
+
+  /* 桌面窗口容器（双端联动模式） */
+  .studio-desktop-shell {
+    border-radius: 14px;
+    overflow: hidden;
+    background-color: var(--grok-bot-bg-frame);
+    box-shadow: var(--grok-shadow-window);
+    border: 0.5px solid var(--grok-bot-border-default);
+  }
+
+  /* iPhone 16 Pro 原色钛金属样机外框（浅色） */
+  .studio-iphone-chassis {
+    position: relative;
+    width: 414px;
+    height: 868px;
+    padding: 12px;
+    border-radius: 52px;
+    background:
+      linear-gradient(
+        145deg,
+        #eae8e3 0%,
+        #cfccc6 18%,
+        #a9a69f 50%,
+        #c8c5be 82%,
+        #dedbd5 100%
+      );
+    box-shadow:
+      0 32px 68px -20px rgba(0, 0, 0, 0.24),
+      0 14px 28px -12px rgba(0, 0, 0, 0.14),
+      0 0 0 0.5px rgba(0, 0, 0, 0.16),
+      inset 0 1px 1.5px rgba(255, 255, 255, 0.85),
+      inset 0 -1px 1.5px rgba(0, 0, 0, 0.18);
+  }
+
+  /* iPhone 16 Pro 深空黑钛金属样机外框（暗色） */
+  [data-theme="dark"] .studio-iphone-chassis,
+  .dark .studio-iphone-chassis {
+    background:
+      linear-gradient(
+        145deg,
+        #4a494d 0%,
+        #2d2d30 22%,
+        #18181a 52%,
+        #262629 82%,
+        #3a393d 100%
+      );
+    box-shadow:
+      0 36px 80px -18px rgba(0, 0, 0, 0.62),
+      0 16px 32px -12px rgba(0, 0, 0, 0.45),
+      0 0 0 0.5px rgba(255, 255, 255, 0.14),
+      inset 0 1px 1px rgba(255, 255, 255, 0.22),
+      inset 0 -1px 1.5px rgba(0, 0, 0, 0.65);
+  }
+
+  /* 内黑胶屏框 */
+  .studio-iphone-bezel {
+    position: relative;
+    width: 390px;
+    height: 844px;
+    border-radius: 44px;
+    overflow: hidden;
+    background-color: var(--mobile-phone-bg);
+    box-shadow:
+      0 0 0 4px #121213,
+      0 0 0 5px rgba(0, 0, 0, 0.35),
+      inset 0 0 0 0.5px rgba(255, 255, 255, 0.08);
+  }
+
+  /* 纯净 390x844 视口（无手机外框） */
+  .studio-iphone-bare {
+    position: relative;
+    width: 390px;
+    height: 844px;
+    border-radius: 28px;
+    overflow: hidden;
+    background-color: var(--mobile-phone-bg);
+    border: 0.5px solid var(--grok-bot-border-default);
+    box-shadow: var(--grok-shadow-window);
+  }
+
+  /* 侧边物理按键（微突起钛金属质感） */
+  .studio-iphone-btn {
+    position: absolute;
+    width: 3px;
+    background: linear-gradient(180deg, #e5e2dc 0%, #aba8a1 50%, #d4d1ca 100%);
+    box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.14);
+    pointer-events: none;
+  }
+
+  [data-theme="dark"] .studio-iphone-btn,
+  .dark .studio-iphone-btn {
+    background: linear-gradient(180deg, #525156 0%, #1f1f22 52%, #3a3a3f 100%);
+    box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.08);
+  }
+
+  .studio-iphone-btn--left {
+    left: -2.5px;
+    border-radius: 2px 0 0 2px;
+  }
+
+  .studio-iphone-btn--right {
+    right: -2.5px;
+    border-radius: 0 2px 2px 0;
+  }
+
+  /* 同步脉冲扩散动画 */
+  @keyframes studio-sync-ping {
+    0% {
+      transform: scale(1);
+      opacity: 0.85;
+    }
+    100% {
+      transform: scale(2.8);
+      opacity: 0;
+    }
+  }
+
+  .studio-sync-ping {
+    animation: studio-sync-ping 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  /* 隐藏 Studio 外壳滚动条但保持可滚 */
+  .studio-no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .studio-no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
