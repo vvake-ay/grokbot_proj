@@ -70,6 +70,29 @@ pnpm test
 pnpm build
 ```
 
+## Google Cloud Run 部署
+
+项目内置单容器三端同源部署配置（基于 `nginx:1.27-alpine` 与两阶段 `Dockerfile`），三端共享同一域名下的 `BroadcastChannel` 与 `localStorage`，开箱即支持跨标签页实时同步：
+
+| 路由 | 应用 | 说明 |
+| --- | --- | --- |
+| `/` | Studio 工作台 | 双端同屏联调控制台 |
+| `/desktop/` | Desktop 桌面端 | 独立桌面端视图（`/desktop` 自动 `301` 跳转） |
+| `/mobile/` | Mobile 手机端 | 支持相对路径 `manifest.json` 的 PWA 应用（`/mobile` 自动 `301` 跳转） |
+| `/healthz` | 健康检查 | 返回 `200 ok` |
+
+### 方式一：命令行一键部署
+
+```bash
+gcloud run deploy grok-bot --source . --region asia-east1 --allow-unauthenticated --port 8080
+```
+
+### 方式二：Cloud Build / GitHub 持续部署
+
+连接仓库触发器并指向根目录 [cloudbuild.yaml](cloudbuild.yaml)（默认 `_REGION=asia-east1`、`_SERVICE=grok-bot`、`_REPO=grok-bot`），提交后会自动构建镜像并推送至 Artifact Registry，随后发布到 Cloud Run。首次使用前请确保目标 Artifact Registry 仓库已创建。
+
+> 本地开发不受子路径影响，三端 `vite.config.ts` 默认仍以 `/` 为 `base`，构建时通过 `VITE_BASE_PATH` 动态注入子路径。
+
 ## 规格说明索引
 
 - [桌面端规格说明](docs/grok-bot-desktop-spec.md)
