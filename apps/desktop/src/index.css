@@ -1,0 +1,5 @@
+@import "tailwindcss";
+@source "../../../packages/design-system/src";
+@import "@grok-bot/design-system/styles/tokens.css";
+@import "@grok-bot/design-system/styles/glass.css";
+@import "@grok-bot/design-system/styles/keyframes.css";

@@ -1,0 +1,7 @@
+/* 设计令牌占位：Wave 2 将基于 docs/grok-bot-assets.json 填充完整双主题变量 */
+:root {
+  --grok-bot-bg-outer: #F8F8F6;
+  --grok-bot-bg-frame: #FBFBFB;
+  --grok-bot-bg-surface: #FCFCFC;
+  --grok-bot-ink-primary: #111110;
+}

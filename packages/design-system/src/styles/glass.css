@@ -1,0 +1,5 @@
+/* 毛玻璃材质占位：Wave 2 将填充完整桌面端与移动端 .ios-glass 规则 */
+.ios-glass {
+  backdrop-filter: blur(28px) saturate(150%);
+  -webkit-backdrop-filter: blur(28px) saturate(150%);
+}
