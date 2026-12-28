@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { initCrossTabSync, useGrokBotStore } from '@grok-bot/core';
+import { initCrossTabSync, useGrokBotStore, useLocale } from '@grok-bot/core';
 import { GROK_SPRING_DRAWER } from '@grok-bot/design-system';
 import { StatusBar } from './components/StatusBar';
 import { BottomTabBar, type MobileTabId } from './components/BottomTabBar';
@@ -23,6 +23,7 @@ export function MobileApp({
   showStatusBar = true,
   className,
 }: MobileAppProps) {
+  const { tx, localize } = useLocale();
   const themePreference = useGrokBotStore((s) => s.themePreference);
   const resolvedTheme = useGrokBotStore((s) => s.resolvedTheme);
   const setResolvedTheme = useGrokBotStore((s) => s.setResolvedTheme);
@@ -164,7 +165,7 @@ export function MobileApp({
               color: 'var(--mobile-phone-muted)',
             }}
           >
-            Offline · queued
+            {tx('已离线 · 待发送', 'Offline · queued')}
           </motion.div>
         )}
       </AnimatePresence>
@@ -249,7 +250,9 @@ export function MobileApp({
       {/* 实时推送通知横幅（从 Dynamic Island 弹落） */}
       <PushNotificationBanner
         onOpen={(botId, approvalId) => openBotChat(botId, approvalId)}
-        onQuickApprove={(_botId, _msgId, title) => showToast(`Approved · ${title}`)}
+        onQuickApprove={(_botId, _msgId, title) =>
+          showToast(tx(`已批准 · ${localize(title)}`, `Approved · ${title}`))
+        }
       />
 
       {/* Cloud Computer 三段吸附 Bottom Sheet */}

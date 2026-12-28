@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useLocale } from '@grok-bot/core';
 
 export interface IPhoneFrameProps {
   /** 是否显示钛金属手机外框（false 为纯净 390×844 视口） */
@@ -26,6 +27,7 @@ export function IPhoneFrame({
   children,
   className = '',
 }: IPhoneFrameProps) {
+  const { tx } = useLocale();
   const baseWidth = showFrame ? CHASSIS_WIDTH : SCREEN_WIDTH;
   const baseHeight = showFrame ? CHASSIS_HEIGHT : SCREEN_HEIGHT;
 
@@ -47,7 +49,11 @@ export function IPhoneFrame({
         height: scaledHeight,
       }}
       data-viewport-scale={scale}
-      aria-label={showFrame ? 'iPhone 16 Pro 实体样机（390×844）' : '纯净移动端视口（390×844）'}
+      aria-label={
+        showFrame
+          ? tx('iPhone 16 Pro 实体样机（390×844）', 'iPhone 16 Pro Device Frame (390×844)')
+          : tx('纯净移动端视口（390×844）', 'Clean Mobile Viewport (390×844)')
+      }
     >
       <div
         className="origin-top-left will-change-transform"

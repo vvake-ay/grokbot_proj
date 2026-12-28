@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Mic, MicOff, PhoneOff, X } from 'lucide-react';
 import { BotAvatar, GROK_EASE_OUT } from '@grok-bot/design-system';
-import type { MeetingState } from '@grok-bot/core';
+import { useLocale, type MeetingState } from '@grok-bot/core';
 
 export interface MeetingModalProps {
   open: boolean;
@@ -12,6 +12,7 @@ export interface MeetingModalProps {
 }
 
 export function MeetingModal({ open, meeting, onClose, onToast }: MeetingModalProps) {
+  const { tx, localize } = useLocale();
   const [micMuted, setMicMuted] = useState(false);
 
   return (
@@ -42,7 +43,7 @@ export function MeetingModal({ open, meeting, onClose, onToast }: MeetingModalPr
             <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/10">
               <div className="flex items-center gap-2.5">
                 <span className="w-2 h-2 rounded-full bg-[#28C840] animate-breathe" />
-                <span className="text-[13.5px] font-semibold">{meeting.title}</span>
+                <span className="text-[13.5px] font-semibold">{localize(meeting.title)}</span>
                 <span className="text-[11.5px] text-white/50 font-mono tabular-nums">
                   {meeting.platform} · {meeting.durationLabel}
                 </span>
@@ -51,6 +52,7 @@ export function MeetingModal({ open, meeting, onClose, onToast }: MeetingModalPr
                 type="button"
                 onClick={onClose}
                 className="w-7 h-7 rounded-full flex items-center justify-center text-white/60 hover:bg-white/10 cursor-pointer"
+                aria-label={tx('关闭会议窗口', 'Close meeting')}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -97,7 +99,7 @@ export function MeetingModal({ open, meeting, onClose, onToast }: MeetingModalPr
             {/* 实时纪要栏 + 底部控制 */}
             <div className="flex items-center justify-between gap-4 px-5 py-3.5 border-t border-white/10 bg-[#1B1B1A]">
               <p className="text-[12px] text-white/70 truncate flex-1">
-                {meeting.transcriptSnippet}
+                {localize(meeting.transcriptSnippet)}
               </p>
               <div className="flex items-center gap-2 shrink-0">
                 <button
@@ -108,20 +110,22 @@ export function MeetingModal({ open, meeting, onClose, onToast }: MeetingModalPr
                     backgroundColor: micMuted ? 'rgba(255,107,94,0.2)' : 'rgba(255,255,255,0.12)',
                     color: micMuted ? '#FF6B5E' : '#FFFFFF',
                   }}
-                  aria-label="切换静音"
+                  aria-label={tx('切换静音', 'Toggle mute')}
                 >
                   {micMuted ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
                 </button>
                 <button
                   type="button"
                   onClick={() => {
-                    onToast('已离开会议，纪要已同步至 Launch Bot');
+                    onToast(
+                      tx('已离开会议，纪要已同步至 Launch Bot', 'Left meeting · recap synced to Launch Bot')
+                    );
                     onClose();
                   }}
                   className="h-9 px-4 rounded-full flex items-center gap-1.5 text-[12.5px] font-medium bg-[#C0362C] hover:bg-[#a92f26] text-white cursor-pointer"
                 >
                   <PhoneOff className="w-3.5 h-3.5" />
-                  <span>Leave</span>
+                  <span>{tx('离开', 'Leave')}</span>
                 </button>
               </div>
             </div>

@@ -10,21 +10,27 @@ import {
   Terminal,
   X,
 } from 'lucide-react';
-import { useGrokBotStore, type CloudComputerDetent, type CloudComputerTab } from '@grok-bot/core';
+import {
+  useGrokBotStore,
+  useLocale,
+  type CloudComputerDetent,
+  type CloudComputerTab,
+} from '@grok-bot/core';
 import { GROK_SPRING_SHEET, GROK_SPRING_TAB, StatusSpinner } from '@grok-bot/design-system';
 
 export interface CloudComputerSheetProps {
   onToast: (text: string) => void;
 }
 
-const SHEET_TABS: Array<{ id: CloudComputerTab; label: string }> = [
-  { id: 'browser', label: 'Browser' },
-  { id: 'terminal', label: 'Terminal' },
-  { id: 'steps', label: 'Steps' },
-  { id: 'files', label: 'Files' },
+const SHEET_TABS: Array<{ id: CloudComputerTab; zh: string; en: string }> = [
+  { id: 'browser', zh: '浏览器', en: 'Browser' },
+  { id: 'terminal', zh: '终端', en: 'Terminal' },
+  { id: 'steps', zh: '步骤', en: 'Steps' },
+  { id: 'files', zh: '文件', en: 'Files' },
 ];
 
 export function CloudComputerSheet({ onToast }: CloudComputerSheetProps) {
+  const { tx, localize } = useLocale();
   const cloud = useGrokBotStore((s) => s.cloudComputer);
   const setMobileCloudDetent = useGrokBotStore((s) => s.setMobileCloudDetent);
   const setCloudTab = useGrokBotStore((s) => s.setCloudTab);
@@ -86,7 +92,7 @@ export function CloudComputerSheet({ onToast }: CloudComputerSheetProps) {
           <motion.section
             role="dialog"
             aria-modal="true"
-            aria-label="Cloud Computer"
+            aria-label={tx('云端电脑', 'Cloud Computer')}
             initial={{ y: '100%' }}
             animate={{
               y: 0,
@@ -129,17 +135,17 @@ export function CloudComputerSheet({ onToast }: CloudComputerSheetProps) {
                   }}
                 >
                   <span className="truncate text-[12.5px] font-semibold">
-                    You&apos;re in control
+                    {tx('人工接管中', "You're in control")}
                   </span>
                   <button
                     type="button"
                     onClick={() => {
                       toggleCloudControl(false);
-                      onToast('Control returned to bot');
+                      onToast(tx('已将控制权交还助手', 'Control returned to bot'));
                     }}
                     className="press-scale-btn inline-flex h-[24px] shrink-0 items-center rounded-full bg-[#111110] px-3 text-[11.5px] font-medium text-white"
                   >
-                    Done
+                    {tx('完成', 'Done')}
                   </button>
                 </motion.div>
               )}
@@ -153,7 +159,7 @@ export function CloudComputerSheet({ onToast }: CloudComputerSheetProps) {
                     className="truncate text-[15px] font-semibold"
                     style={{ color: 'var(--grok-bot-text-primary)' }}
                   >
-                    Cloud Computer
+                    {tx('云端电脑', 'Cloud Computer')}
                   </h2>
                   <span
                     className="h-[6px] w-[6px] shrink-0 rounded-full"
@@ -168,7 +174,7 @@ export function CloudComputerSheet({ onToast }: CloudComputerSheetProps) {
                   className="truncate text-[11.5px]"
                   style={{ color: 'var(--mobile-phone-muted)' }}
                 >
-                  {cloud.statusText}
+                  {localize(cloud.statusText)}
                 </p>
               </div>
 
@@ -178,7 +184,7 @@ export function CloudComputerSheet({ onToast }: CloudComputerSheetProps) {
                     type="button"
                     onClick={() => {
                       toggleCloudControl(true);
-                      onToast("You're in control");
+                      onToast(tx('已进入人工接管', "You're in control"));
                     }}
                     className="press-scale-btn h-[28px] rounded-full px-2.5 text-[11.5px] font-medium"
                     style={{
@@ -186,12 +192,12 @@ export function CloudComputerSheet({ onToast }: CloudComputerSheetProps) {
                       color: 'var(--grok-bot-text-warning)',
                     }}
                   >
-                    Take control
+                    {tx('接管控制', 'Take control')}
                   </button>
                 )}
                 <button
                   type="button"
-                  aria-label={detent === 'full' ? 'Half height' : 'Expand'}
+                  aria-label={detent === 'full' ? tx('半屏高度', 'Half height') : tx('全屏展开', 'Expand')}
                   onClick={toggleHeight}
                   className="press-scale-btn flex h-[28px] w-[28px] items-center justify-center rounded-full"
                   style={{
@@ -203,7 +209,7 @@ export function CloudComputerSheet({ onToast }: CloudComputerSheetProps) {
                 </button>
                 <button
                   type="button"
-                  aria-label="Close cloud computer"
+                  aria-label={tx('关闭云端电脑', 'Close cloud computer')}
                   onClick={() => setMobileCloudDetent('collapsed')}
                   className="press-scale-btn flex h-[28px] w-[28px] items-center justify-center rounded-full"
                   style={{
@@ -247,7 +253,7 @@ export function CloudComputerSheet({ onToast }: CloudComputerSheetProps) {
                           }}
                         />
                       )}
-                      <span className="relative z-10">{tab.label}</span>
+                      <span className="relative z-10">{tx(tab.zh, tab.en)}</span>
                     </button>
                   );
                 })}
@@ -290,7 +296,7 @@ export function CloudComputerSheet({ onToast }: CloudComputerSheetProps) {
                           className="text-[12px] font-semibold"
                           style={{ color: 'var(--grok-bot-text-primary)' }}
                         >
-                          Ticket #4821 · SSO Checkpoint
+                          {tx('工单 #4821 · SSO 验证节点', 'Ticket #4821 · SSO Checkpoint')}
                         </span>
                         <span
                           className="rounded-full px-2 py-0.5 text-[9.5px] font-medium"
@@ -303,7 +309,7 @@ export function CloudComputerSheet({ onToast }: CloudComputerSheetProps) {
                               : 'var(--grok-bot-rich-success-ink)',
                           }}
                         >
-                          {cloud.inControl ? '2FA Required' : 'Active'}
+                          {cloud.inControl ? tx('需二次验证', '2FA Required') : tx('运行中', 'Active')}
                         </span>
                       </div>
                       <div className="space-y-1.5">
@@ -318,8 +324,8 @@ export function CloudComputerSheet({ onToast }: CloudComputerSheetProps) {
                         }}
                       >
                         <div className="flex items-center justify-between text-[11px]">
-                          <span style={{ color: 'var(--grok-bot-text-secondary)' }}>Session</span>
-                          <span className="font-mono" style={{ color: 'var(--mobile-phone-green)' }}>password never shared</span>
+                          <span style={{ color: 'var(--grok-bot-text-secondary)' }}>{tx('会话', 'Session')}</span>
+                          <span className="font-mono" style={{ color: 'var(--mobile-phone-green)' }}>{tx('密码绝不共享', 'password never shared')}</span>
                         </div>
                       </div>
                     </div>
@@ -345,7 +351,7 @@ export function CloudComputerSheet({ onToast }: CloudComputerSheetProps) {
                           backgroundColor: cloud.inControl ? '#F19D38' : '#278DCC',
                         }}
                       >
-                        {cloud.agentCursor.label}
+                        {localize(cloud.agentCursor.label)}
                       </span>
                     </motion.div>
                   </div>
@@ -375,14 +381,14 @@ export function CloudComputerSheet({ onToast }: CloudComputerSheetProps) {
                               className="truncate text-[12.5px] font-medium"
                               style={{ color: 'var(--grok-bot-text-primary)' }}
                             >
-                              {step.title}
+                              {localize(step.title)}
                             </span>
                             <span className="tabular-nums text-[10.5px]" style={{ color: 'var(--mobile-phone-muted)' }}>
-                              {step.time}
+                              {localize(step.time)}
                             </span>
                           </div>
                           <p className="truncate text-[11.5px]" style={{ color: 'var(--mobile-phone-muted)' }}>
-                            {step.detail}
+                            {localize(step.detail)}
                           </p>
                         </div>
                       </div>
@@ -421,7 +427,7 @@ export function CloudComputerSheet({ onToast }: CloudComputerSheetProps) {
                                 : 'rgba(255,255,255,0.72)',
                         }}
                       >
-                        {line.output}
+                        {localize(line.output)}
                       </pre>
                     </div>
                   ))}
@@ -454,14 +460,14 @@ export function CloudComputerSheet({ onToast }: CloudComputerSheetProps) {
                             className="text-[13px] font-medium"
                             style={{ color: 'var(--grok-bot-text-primary)' }}
                           >
-                            {step.title}
+                            {localize(step.title)}
                           </span>
                           <span className="tabular-nums text-[11px]" style={{ color: 'var(--mobile-phone-muted)' }}>
-                            {step.time}
+                            {localize(step.time)}
                           </span>
                         </div>
                         <p className="mt-0.5 text-[12px]" style={{ color: 'var(--grok-bot-text-secondary)' }}>
-                          {step.detail}
+                          {localize(step.detail)}
                         </p>
                       </div>
                     </div>
@@ -499,7 +505,7 @@ export function CloudComputerSheet({ onToast }: CloudComputerSheetProps) {
                               {file.name}
                             </div>
                             <div className="text-[11px]" style={{ color: 'var(--mobile-phone-muted)' }}>
-                              {file.size} · {file.updatedAt}
+                              {file.size} · {localize(file.updatedAt)}
                             </div>
                           </div>
                         </button>
@@ -515,7 +521,7 @@ export function CloudComputerSheet({ onToast }: CloudComputerSheetProps) {
                         color: 'var(--grok-bot-text-secondary)',
                       }}
                     >
-                      {activeFile.preview}
+                      {localize(activeFile.preview)}
                     </pre>
                   )}
                 </div>
@@ -530,7 +536,10 @@ export function CloudComputerSheet({ onToast }: CloudComputerSheetProps) {
                 color: 'var(--mobile-phone-muted)',
               }}
             >
-              重置或升级云电脑需在桌面端完成
+              {tx(
+                '重置或升级云电脑需在桌面端完成',
+                'Resetting or upgrading Cloud Computer requires the desktop app.',
+              )}
             </div>
           </motion.section>
         </div>

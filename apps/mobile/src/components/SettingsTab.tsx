@@ -14,17 +14,27 @@ import {
   Trash2,
   Users,
 } from 'lucide-react';
-import { useGrokBotStore, type ThemePreference } from '@grok-bot/core';
+import {
+  useGrokBotStore,
+  useLocale,
+  type Locale,
+  type ThemePreference,
+} from '@grok-bot/core';
 import { GROK_SPRING_TAB, ToggleSwitch } from '@grok-bot/design-system';
 
 export interface SettingsTabProps {
   onToast: (text: string) => void;
 }
 
-const THEME_OPTIONS: Array<{ id: ThemePreference; label: string }> = [
-  { id: 'system', label: 'System' },
-  { id: 'light', label: 'Light' },
-  { id: 'dark', label: 'Dark' },
+const THEME_OPTIONS: Array<{ id: ThemePreference; zh: string; en: string }> = [
+  { id: 'system', zh: '跟随系统', en: 'System' },
+  { id: 'light', zh: '浅色', en: 'Light' },
+  { id: 'dark', zh: '深色', en: 'Dark' },
+];
+
+const LANGUAGE_OPTIONS: Array<{ id: Locale; label: string }> = [
+  { id: 'zh-CN', label: '简体中文' },
+  { id: 'en', label: 'English' },
 ];
 
 const CONNECTOR_ICONS: Record<string, typeof Heart> = {
@@ -36,6 +46,7 @@ const CONNECTOR_ICONS: Record<string, typeof Heart> = {
 };
 
 export function SettingsTab({ onToast }: SettingsTabProps) {
+  const { locale, setLocale, tx, localize } = useLocale();
   const themePreference = useGrokBotStore((s) => s.themePreference);
   const setThemePreference = useGrokBotStore((s) => s.setThemePreference);
   const autoReviewEnabled = useGrokBotStore((s) => s.autoReviewEnabled);
@@ -59,7 +70,7 @@ export function SettingsTab({ onToast }: SettingsTabProps) {
           className="text-[28px] font-[525] leading-[32px] tracking-[-0.015em]"
           style={{ color: 'var(--mobile-phone-text-primary)' }}
         >
-          Settings
+          {tx('设置', 'Settings')}
         </h1>
       </header>
 
@@ -101,10 +112,10 @@ export function SettingsTab({ onToast }: SettingsTabProps) {
             <div className="flex items-center justify-between px-4 py-3 text-[13.5px]">
               <span className="flex items-center gap-2.5" style={{ color: 'var(--mobile-phone-text-primary)' }}>
                 <Laptop size={16} strokeWidth={1.85} style={{ color: 'var(--mobile-phone-muted)' }} />
-                <span>macOS Desktop</span>
+                <span>{tx('macOS 桌面端', 'macOS Desktop')}</span>
               </span>
               <span className="text-[12px] font-medium" style={{ color: 'var(--mobile-phone-green)' }}>
-                Synced
+                {tx('已同步', 'Synced')}
               </span>
             </div>
 
@@ -119,7 +130,7 @@ export function SettingsTab({ onToast }: SettingsTabProps) {
                 <span>iPhone</span>
               </span>
               <span className="text-[12px] font-medium" style={{ color: 'var(--mobile-phone-blue)' }}>
-                Active
+                {tx('活跃', 'Active')}
               </span>
             </div>
           </div>
@@ -131,7 +142,7 @@ export function SettingsTab({ onToast }: SettingsTabProps) {
             className="mb-1.5 px-1 text-[12px] font-medium"
             style={{ color: 'var(--mobile-phone-section-label)' }}
           >
-            Appearance
+            {tx('外观', 'Appearance')}
           </h2>
           <div className="mobile-inset-group rounded-[16px] p-1.5">
             <div className="grid grid-cols-3 gap-1">
@@ -161,6 +172,59 @@ export function SettingsTab({ onToast }: SettingsTabProps) {
                         }}
                       />
                     )}
+                    <span className="relative z-10">{tx(opt.zh, opt.en)}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* Language 二段选择器 */}
+        <section>
+          <h2
+            className="mb-1.5 px-1 text-[12px] font-medium"
+            style={{ color: 'var(--mobile-phone-section-label)' }}
+          >
+            {tx('语言', 'Language')}
+          </h2>
+          <div className="mobile-inset-group rounded-[16px] p-1.5">
+            <div className="grid grid-cols-2 gap-1">
+              {LANGUAGE_OPTIONS.map((opt) => {
+                const active = locale === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => {
+                      if (locale !== opt.id) {
+                        setLocale(opt.id);
+                        onToast(
+                          opt.id === 'zh-CN'
+                            ? '已切换至简体中文'
+                            : 'Switched to English',
+                        );
+                      }
+                    }}
+                    className="relative flex h-[34px] items-center justify-center rounded-[11px] text-[13px] font-medium"
+                    style={{
+                      color: active
+                        ? 'var(--grok-bot-text-primary)'
+                        : 'var(--mobile-phone-muted)',
+                    }}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="mobile-language-segment"
+                        transition={GROK_SPRING_TAB}
+                        aria-hidden="true"
+                        className="absolute inset-0 rounded-[11px] shadow-sm"
+                        style={{
+                          backgroundColor: 'var(--grok-bot-bg-elevated)',
+                          border: '0.5px solid var(--grok-bot-border-default)',
+                        }}
+                      />
+                    )}
                     <span className="relative z-10">{opt.label}</span>
                   </button>
                 );
@@ -175,7 +239,7 @@ export function SettingsTab({ onToast }: SettingsTabProps) {
             className="mb-1.5 px-1 text-[12px] font-medium"
             style={{ color: 'var(--mobile-phone-section-label)' }}
           >
-            Bot Safety
+            {tx('助手安全', 'Bot Safety')}
           </h2>
           <div className="mobile-inset-group overflow-hidden rounded-[16px]">
             <div className="flex items-center justify-between gap-3 px-4 py-3">
@@ -194,13 +258,13 @@ export function SettingsTab({ onToast }: SettingsTabProps) {
                     className="text-[14px] font-medium"
                     style={{ color: 'var(--mobile-phone-text-primary)' }}
                   >
-                    Auto-review
+                    {tx('自动复核', 'Auto-review')}
                   </div>
                   <div
                     className="truncate text-[11.5px]"
                     style={{ color: 'var(--mobile-phone-muted)' }}
                   >
-                    Checks outbound, spend &amp; shell actions
+                    {tx('自动检查外发、支出与终端操作', 'Checks outbound, spend & shell actions')}
                   </div>
                 </div>
               </div>
@@ -208,7 +272,7 @@ export function SettingsTab({ onToast }: SettingsTabProps) {
                 size="md"
                 checked={autoReviewEnabled}
                 onChange={() => toggleAutoReview()}
-                aria-label="Toggle Auto-review"
+                aria-label={tx('切换自动复核', 'Toggle Auto-review')}
               />
             </div>
 
@@ -223,16 +287,16 @@ export function SettingsTab({ onToast }: SettingsTabProps) {
                     className="text-[11.5px] font-medium"
                     style={{ color: 'var(--mobile-phone-section-label)' }}
                   >
-                    Custom rules
+                    {tx('自定义规则', 'Custom rules')}
                   </span>
                 </div>
                 {approvalRules.map((rule, idx) => {
                   const policyLabel =
                     rule.policy === 'always_allow'
-                      ? 'Allow'
+                      ? tx('允许', 'Allow')
                       : rule.policy === 'never'
-                        ? 'Never'
-                        : 'Ask';
+                        ? tx('禁止', 'Never')
+                        : tx('询问', 'Ask');
                   const policyColor =
                     rule.policy === 'always_allow'
                       ? 'var(--mobile-phone-green)'
@@ -248,13 +312,13 @@ export function SettingsTab({ onToast }: SettingsTabProps) {
                             className="truncate text-[13px] font-medium"
                             style={{ color: 'var(--mobile-phone-text-primary)' }}
                           >
-                            {rule.pattern}
+                            {localize(rule.pattern)}
                           </div>
                           <div
                             className="truncate text-[11px]"
                             style={{ color: 'var(--mobile-phone-muted)' }}
                           >
-                            {rule.scope}
+                            {localize(rule.scope)}
                           </div>
                         </div>
                         <span
@@ -268,10 +332,10 @@ export function SettingsTab({ onToast }: SettingsTabProps) {
                         </span>
                         <button
                           type="button"
-                          aria-label={`Remove rule ${rule.pattern}`}
+                          aria-label={tx(`移除规则 ${localize(rule.pattern)}`, `Remove rule ${rule.pattern}`)}
                           onClick={() => {
                             removeApprovalRule(rule.id);
-                            onToast('Rule removed');
+                            onToast(tx('规则已移除', 'Rule removed'));
                           }}
                           className="press-scale-btn flex h-[28px] w-[28px] shrink-0 items-center justify-center rounded-full"
                           style={{ color: 'var(--mobile-phone-muted)' }}
@@ -299,7 +363,7 @@ export function SettingsTab({ onToast }: SettingsTabProps) {
             className="mb-1.5 px-1 text-[12px] font-medium"
             style={{ color: 'var(--mobile-phone-section-label)' }}
           >
-            Phone Connectors
+            {tx('手机连接器', 'Phone Connectors')}
           </h2>
           <div className="mobile-inset-group overflow-hidden rounded-[16px]">
             {phoneConnectors.map((conn, idx) => {
@@ -322,7 +386,7 @@ export function SettingsTab({ onToast }: SettingsTabProps) {
                           className="truncate text-[14px] font-medium leading-[18px]"
                           style={{ color: 'var(--mobile-phone-text-primary)' }}
                         >
-                          {conn.name}
+                          {localize(conn.name)}
                         </div>
                         <div className="mt-0.5 flex items-center gap-1.5">
                           <span
@@ -332,13 +396,13 @@ export function SettingsTab({ onToast }: SettingsTabProps) {
                               color: 'var(--grok-bot-text-secondary)',
                             }}
                           >
-                            {conn.permission}
+                            {localize(conn.permission)}
                           </span>
                           <span
                             className="truncate text-[11px]"
                             style={{ color: 'var(--mobile-phone-muted)' }}
                           >
-                            {conn.platform}
+                            {localize(conn.platform)}
                           </span>
                         </div>
                       </div>
@@ -349,9 +413,14 @@ export function SettingsTab({ onToast }: SettingsTabProps) {
                       checked={conn.enabled}
                       onChange={() => {
                         togglePhoneConnector(conn.id);
-                        onToast(`${conn.name} ${conn.enabled ? 'disabled' : 'enabled'}`);
+                        onToast(
+                          tx(
+                            `${localize(conn.name)} ${conn.enabled ? '已关闭' : '已开启'}`,
+                            `${conn.name} ${conn.enabled ? 'disabled' : 'enabled'}`,
+                          ),
+                        );
                       }}
-                      aria-label={`Toggle ${conn.name}`}
+                      aria-label={tx(`切换 ${localize(conn.name)}`, `Toggle ${conn.name}`)}
                     />
                   </div>
                   {idx < phoneConnectors.length - 1 && (
@@ -383,7 +452,7 @@ export function SettingsTab({ onToast }: SettingsTabProps) {
                       className="text-[11px]"
                       style={{ color: 'var(--mobile-phone-muted)' }}
                     >
-                      {app.category}
+                      {localize(app.category)}
                     </div>
                   </div>
                   <span
@@ -393,7 +462,7 @@ export function SettingsTab({ onToast }: SettingsTabProps) {
                       color: 'var(--grok-bot-text-secondary)',
                     }}
                   >
-                    Connect on desktop
+                    {tx('在桌面端连接', 'Connect on desktop')}
                   </span>
                 </div>
               </div>
@@ -403,7 +472,10 @@ export function SettingsTab({ onToast }: SettingsTabProps) {
             className="mt-2 px-1 text-[11.5px] leading-[16px]"
             style={{ color: 'var(--mobile-phone-muted)' }}
           >
-            仅在私人 Bot 对话及 App 前台活跃时可用，群聊与团队 Bot 不可访问。
+            {tx(
+              '仅在私人 Bot 对话及 App 前台活跃时可用，群聊与团队 Bot 不可访问。',
+              'Available only in private Bot chats while the app is active. Group chats and Team Bots cannot access these.',
+            )}
           </p>
         </section>
 
@@ -413,30 +485,30 @@ export function SettingsTab({ onToast }: SettingsTabProps) {
             className="mb-1.5 px-1 text-[12px] font-medium"
             style={{ color: 'var(--mobile-phone-section-label)' }}
           >
-            iOS Integration
+            {tx('iOS 生态集成', 'iOS Integration')}
           </h2>
           <div className="mobile-inset-group overflow-hidden rounded-[16px]">
             {[
               {
                 id: 'siri',
-                label: 'Siri & Shortcuts',
-                sub: 'List Bots · Send Message · Dictation',
+                label: tx('Siri 与快捷指令', 'Siri & Shortcuts'),
+                sub: tx('列出助手 · 发送消息 · 语音听写', 'List Bots · Send Message · Dictation'),
                 checked: siriEnabled,
                 toggle: () => setSiriEnabled((v) => !v),
                 Icon: Mic,
               },
               {
                 id: 'action',
-                label: 'Action Button',
-                sub: 'Quick voice chat with Launch Bot',
+                label: tx('操作按钮', 'Action Button'),
+                sub: tx('一键与 Launch Bot 语音对话', 'Quick voice chat with Launch Bot'),
                 checked: actionBtnEnabled,
                 toggle: () => setActionBtnEnabled((v) => !v),
                 Icon: Sparkles,
               },
               {
                 id: 'live',
-                label: 'Live Activities',
-                sub: 'Dynamic Island step progress',
+                label: tx('实时活动', 'Live Activities'),
+                sub: tx('灵动岛实时展示执行步骤', 'Dynamic Island step progress'),
                 checked: liveActivitiesEnabled,
                 toggle: () => setLiveActivitiesEnabled((v) => !v),
                 Icon: Activity,
@@ -473,7 +545,7 @@ export function SettingsTab({ onToast }: SettingsTabProps) {
                     size="md"
                     checked={row.checked}
                     onChange={row.toggle}
-                    aria-label={`Toggle ${row.label}`}
+                    aria-label={tx(`切换 ${row.label}`, `Toggle ${row.label}`)}
                   />
                 </div>
                 {idx < 2 && (

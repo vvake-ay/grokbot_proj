@@ -19,13 +19,14 @@ import {
   X,
 } from 'lucide-react';
 import { BotAvatar, PillButton, StatusBadge } from '@grok-bot/design-system';
-import type {
-  Bot,
-  CloudComputerScene,
-  CloudComputerState,
-  CloudComputerTab,
-  CloudFileEntry,
-  ResolvedTheme,
+import {
+  useLocale,
+  type Bot,
+  type CloudComputerScene,
+  type CloudComputerState,
+  type CloudComputerTab,
+  type CloudFileEntry,
+  type ResolvedTheme,
 } from '@grok-bot/core';
 import { formatElapsed } from '../utils/format';
 
@@ -47,12 +48,12 @@ export interface CloudComputerPanelProps {
   onToast: (text: string) => void;
 }
 
-const SCENE_OPTIONS: { id: CloudComputerScene; label: string; host: string }[] = [
-  { id: 'zendesk', label: 'Zendesk', host: 'acme.zendesk.com' },
-  { id: 'analytics', label: 'Analytics', host: 'analytics.pendel.co' },
-  { id: 'presskit', label: 'Press kit', host: 'drive.pendel.co' },
-  { id: 'gmail', label: 'Gmail', host: 'mail.google.com' },
-  { id: 'invoices', label: 'Invoices', host: 'app.pendel.co' },
+const SCENE_OPTIONS: { id: CloudComputerScene; labelZh: string; labelEn: string; host: string }[] = [
+  { id: 'zendesk', labelZh: 'Zendesk', labelEn: 'Zendesk', host: 'acme.zendesk.com' },
+  { id: 'analytics', labelZh: '数据分析', labelEn: 'Analytics', host: 'analytics.pendel.co' },
+  { id: 'presskit', labelZh: '媒体资料包', labelEn: 'Press kit', host: 'drive.pendel.co' },
+  { id: 'gmail', labelZh: 'Gmail', labelEn: 'Gmail', host: 'mail.google.com' },
+  { id: 'invoices', labelZh: '发票', labelEn: 'Invoices', host: 'app.pendel.co' },
 ];
 
 const SIGNUP_BARS = [42, 68, 54, 82, 60, 91, 76, 96];
@@ -74,6 +75,7 @@ export function CloudComputerPanel({
   onRecordStep,
   onToast,
 }: CloudComputerPanelProps) {
+  const { tx, localize } = useLocale();
   const [selectedFileId, setSelectedFileId] = useState<string>(cloud.files[0]?.id ?? '');
   const [termInput, setTermInput] = useState('');
   const [extraTermLogs, setExtraTermLogs] = useState<{ id: string; cmd: string; output: string; tone: 'normal' | 'success' | 'danger' }[]>([]);
@@ -113,7 +115,7 @@ export function CloudComputerPanel({
   const handleBrowserAction = (stepLabel: string, toastText?: string) => {
     if (isRecording) {
       onRecordStep(stepLabel);
-      onToast(`已记录步骤：${stepLabel}`);
+      onToast(tx(`已记录步骤：${stepLabel}`, `Captured step: ${stepLabel}`));
     } else if (toastText) {
       onToast(toastText);
     }
@@ -152,19 +154,19 @@ export function CloudComputerPanel({
             className="text-[13.5px] font-semibold tracking-[-0.01em] shrink-0"
             style={{ color: 'var(--grok-bot-text-primary)' }}
           >
-            Computer
+            {tx('云端电脑', 'Computer')}
           </span>
           {isRecording ? (
             <StatusBadge variant="danger" pulse>
-              Recording
+              {tx('录制中', 'Recording')}
             </StatusBadge>
           ) : cloud.inControl ? (
             <StatusBadge variant="control">
-              You’re in control
+              {tx('你已接管控制', 'You’re in control')}
             </StatusBadge>
           ) : (
             <StatusBadge variant="working" pulse>
-              Working
+              {tx('运行中', 'Working')}
             </StatusBadge>
           )}
         </div>
@@ -175,8 +177,8 @@ export function CloudComputerPanel({
             onClick={onToggleExpand}
             className="w-7 h-7 rounded-lg flex items-center justify-center transition-colors cursor-pointer"
             style={{ color: 'var(--grok-bot-text-secondary)' }}
-            title={expanded ? '还原面板' : '全屏展开'}
-            aria-label={expanded ? '还原面板' : '全屏展开'}
+            title={expanded ? tx('还原面板', 'Restore panel') : tx('全屏展开', 'Expand panel')}
+            aria-label={expanded ? tx('还原面板', 'Restore panel') : tx('全屏展开', 'Expand panel')}
             onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'var(--grok-bot-bg-hover)')}
             onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
           >
@@ -187,8 +189,8 @@ export function CloudComputerPanel({
             onClick={onClose}
             className="w-7 h-7 rounded-lg flex items-center justify-center transition-colors cursor-pointer"
             style={{ color: 'var(--grok-bot-text-secondary)' }}
-            title="收起云电脑面板"
-            aria-label="收起云电脑面板"
+            title={tx('收起云电脑面板', 'Close Cloud Computer panel')}
+            aria-label={tx('收起云电脑面板', 'Close Cloud Computer panel')}
             onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'var(--grok-bot-bg-hover)')}
             onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
           >
@@ -205,9 +207,9 @@ export function CloudComputerPanel({
         >
           {(
             [
-              { id: 'browser', label: 'Browser', icon: Globe },
-              { id: 'terminal', label: 'Terminal', icon: TerminalIcon },
-              { id: 'files', label: 'Files', icon: FolderOpen },
+              { id: 'browser', label: tx('浏览器', 'Browser'), icon: Globe },
+              { id: 'terminal', label: tx('终端', 'Terminal'), icon: TerminalIcon },
+              { id: 'files', label: tx('文件', 'Files'), icon: FolderOpen },
             ] as const
           ).map((tab) => {
             const Icon = tab.icon;
@@ -246,7 +248,7 @@ export function CloudComputerPanel({
           }}
         >
           <Video className="w-3 h-3" />
-          <span>{isRecording ? 'Stop' : 'Teach a task'}</span>
+          <span>{isRecording ? tx('停止', 'Stop') : tx('教它做任务', 'Teach a task')}</span>
         </button>
       </div>
 
@@ -272,7 +274,10 @@ export function CloudComputerPanel({
                 <div className="flex items-center gap-2 min-w-0">
                   <BotAvatar shape={activeBot.shape} color={activeBot.color} size={18} />
                   <span className="truncate text-[12px] font-medium" style={{ color: 'var(--grok-bot-rich-ink)' }}>
-                    {cloud.teachTask.botName} is watching and learning
+                    {tx(
+                      `${cloud.teachTask.botName} 正在观察并学习`,
+                      `${cloud.teachTask.botName} is watching and learning`
+                    )}
                   </span>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
@@ -291,7 +296,7 @@ export function CloudComputerPanel({
                     onClick={onStopTeach}
                     className="w-5 h-5 rounded-full flex items-center justify-center hover:bg-black/5 cursor-pointer"
                     style={{ color: 'var(--grok-bot-rich-ink-3)' }}
-                    aria-label="停止录制"
+                    aria-label={tx('停止录制', 'Stop recording')}
                   >
                     <X className="w-3 h-3" />
                   </button>
@@ -329,7 +334,7 @@ export function CloudComputerPanel({
                           : 'var(--grok-bot-rich-ink-3)',
                     }}
                   >
-                    {sc.label}
+                    {tx(sc.labelZh, sc.labelEn)}
                   </button>
                 ))}
               </div>
@@ -341,16 +346,16 @@ export function CloudComputerPanel({
               {cloud.scene === 'zendesk' && (
                 <div className="mx-auto max-w-[280px] pt-3 flex flex-col items-center">
                   <div className="text-[13px] font-medium mb-1 text-center" style={{ color: 'var(--grok-bot-rich-ink)' }}>
-                    Sign in to Zendesk
+                    {tx('登录 Zendesk', 'Sign in to Zendesk')}
                   </div>
                   <p className="text-[11.5px] text-center mb-4" style={{ color: 'var(--grok-bot-rich-ink-3)' }}>
-                    So I can work the support queue.
+                    {tx('登录后我即可接手处理客服工单队列。', 'So I can work the support queue.')}
                   </p>
                   <div className="w-full flex flex-col gap-2.5">
                     <input
                       type="email"
                       defaultValue="armand@acme.co"
-                      onFocus={() => handleBrowserAction('Focused email input')}
+                      onFocus={() => handleBrowserAction(tx('聚焦邮箱输入框', 'Focused email input'))}
                       className="w-full rounded-lg px-3 py-2 text-[12.5px] outline-none"
                       style={{
                         backgroundColor: 'var(--grok-bot-bg-card)',
@@ -362,7 +367,7 @@ export function CloudComputerPanel({
                       type="password"
                       value={zendeskPass}
                       onChange={(e) => setZendeskPass(e.target.value)}
-                      onFocus={() => handleBrowserAction('Entered password locally')}
+                      onFocus={() => handleBrowserAction(tx('已在本地输入密码', 'Entered password locally'))}
                       className="w-full rounded-lg px-3 py-2 text-[12.5px] outline-none"
                       style={{
                         backgroundColor: 'var(--grok-bot-bg-card)',
@@ -372,14 +377,19 @@ export function CloudComputerPanel({
                     />
                     <button
                       type="button"
-                      onClick={() => handleBrowserAction('Clicked Continue on Zendesk SSO', '已模拟完成 Zendesk 登录')}
+                      onClick={() =>
+                        handleBrowserAction(
+                          tx('点击 Zendesk SSO 继续', 'Clicked Continue on Zendesk SSO'),
+                          tx('已模拟完成 Zendesk 登录', 'Zendesk sign-in completed (demo)')
+                        )
+                      }
                       className="w-full rounded-full h-9 text-[13px] font-medium transition-transform active:scale-[0.98] cursor-pointer mt-1"
                       style={{
                         backgroundColor: 'var(--grok-bot-rich-primary)',
                         color: 'var(--grok-bot-rich-on-primary)',
                       }}
                     >
-                      Continue
+                      {tx('继续', 'Continue')}
                     </button>
                   </div>
                 </div>
@@ -390,7 +400,7 @@ export function CloudComputerPanel({
                 <div className="flex flex-col h-full">
                   <div className="flex items-center justify-between gap-2 mb-4">
                     <span className="text-[14px] font-semibold" style={{ color: 'var(--grok-bot-rich-ink)' }}>
-                      Signups
+                      {tx('新增注册', 'Signups')}
                     </span>
                     <div className="flex items-center gap-1.5">
                       <button
@@ -398,7 +408,12 @@ export function CloudComputerPanel({
                         onClick={() => {
                           const next = dateRange === 'Last 7 days' ? 'Last 30 days' : 'Last 7 days';
                           setDateRange(next);
-                          handleBrowserAction(`Filtered date range to ${next}`);
+                          handleBrowserAction(
+                            tx(
+                              `筛选日期范围为${next === 'Last 7 days' ? '近 7 天' : '近 30 天'}`,
+                              `Filtered date range to ${next}`
+                            )
+                          );
                         }}
                         className="rounded-lg px-2 py-1 text-[11.5px] font-medium cursor-pointer"
                         style={{
@@ -407,18 +422,26 @@ export function CloudComputerPanel({
                           color: 'var(--grok-bot-rich-ink-2)',
                         }}
                       >
-                        {dateRange} ▾
+                        {dateRange === 'Last 7 days'
+                          ? tx('近 7 天', 'Last 7 days')
+                          : tx('近 30 天', 'Last 30 days')}{' '}
+                        ▾
                       </button>
                       <button
                         type="button"
-                        onClick={() => handleBrowserAction('Clicked Export CSV on Signups chart', '已导出 signups-weekly.csv')}
+                        onClick={() =>
+                          handleBrowserAction(
+                            tx('点击注册图表的导出 CSV', 'Clicked Export CSV on Signups chart'),
+                            tx('已导出 signups-weekly.csv', 'Exported signups-weekly.csv')
+                          )
+                        }
                         className="rounded-lg px-2.5 py-1 text-[11.5px] font-medium cursor-pointer transition-opacity hover:opacity-90"
                         style={{
                           backgroundColor: 'var(--grok-bot-rich-fill)',
                           color: 'var(--grok-bot-rich-ink)',
                         }}
                       >
-                        Export
+                        {tx('导出', 'Export')}
                       </button>
                     </div>
                   </div>
@@ -428,21 +451,28 @@ export function CloudComputerPanel({
                       <button
                         key={idx}
                         type="button"
-                        onClick={() => handleBrowserAction(`Inspected signup cohort bar #${idx + 1} (${val}%)`)}
+                        onClick={() =>
+                          handleBrowserAction(
+                            tx(
+                              `查看注册群组柱状条 #${idx + 1}（${val}%）`,
+                              `Inspected signup cohort bar #${idx + 1} (${val}%)`
+                            )
+                          )
+                        }
                         className="flex-1 rounded-t-md transition-all hover:opacity-80 cursor-pointer"
                         style={{
                           height: `${val}%`,
                           backgroundColor: idx === SIGNUP_BARS.length - 1 ? '#6A97F5' : '#85AEF7',
                         }}
-                        title={`Cohort #${idx + 1}: ${val}%`}
+                        title={tx(`群组 #${idx + 1}: ${val}%`, `Cohort #${idx + 1}: ${val}%`)}
                       />
                     ))}
                   </div>
                   <div className="flex items-center justify-between pt-2 text-[10.5px] font-mono" style={{ color: 'var(--grok-bot-rich-ink-4)' }}>
-                    <span>Mon</span>
-                    <span>Wed</span>
-                    <span>Fri</span>
-                    <span>Sun</span>
+                    <span>{tx('周一', 'Mon')}</span>
+                    <span>{tx('周三', 'Wed')}</span>
+                    <span>{tx('周五', 'Fri')}</span>
+                    <span>{tx('周日', 'Sun')}</span>
                   </div>
                 </div>
               )}
@@ -457,7 +487,12 @@ export function CloudComputerPanel({
                     <button
                       key={name}
                       type="button"
-                      onClick={() => handleBrowserAction(`Opened ${name}`, `已预览 ${name}`)}
+                      onClick={() =>
+                        handleBrowserAction(
+                          tx(`打开 ${name}`, `Opened ${name}`),
+                          tx(`已预览 ${name}`, `Previewed ${name}`)
+                        )
+                      }
                       className="flex items-center justify-between rounded-xl px-3 py-2 text-[12px] text-left cursor-pointer transition-colors"
                       style={{
                         backgroundColor: 'var(--grok-bot-bg-card)',
@@ -475,16 +510,21 @@ export function CloudComputerPanel({
               {cloud.scene === 'gmail' && (
                 <div className="flex flex-col gap-2">
                   <div className="text-[13px] font-semibold mb-1" style={{ color: 'var(--grok-bot-rich-ink)' }}>
-                    Drafts · Sales Outbound
+                    {tx('草稿 · Sales Outbound', 'Drafts · Sales Outbound')}
                   </div>
                   {[
-                    { to: 'Maya Patel', sub: 'Quick idea for your ops queue' },
-                    { to: 'Devon Lee', sub: 'Follow-up on Pendel Arc specs' },
+                    { to: 'Maya Patel', sub: tx('关于贵司运营流程的一个小建议', 'Quick idea for your ops queue') },
+                    { to: 'Devon Lee', sub: tx('Pendel Arc 规格跟进', 'Follow-up on Pendel Arc specs') },
                   ].map((mail) => (
                     <button
                       key={mail.to}
                       type="button"
-                      onClick={() => handleBrowserAction(`Selected draft to ${mail.to}`, `已选中发给 ${mail.to} 的草稿`)}
+                      onClick={() =>
+                        handleBrowserAction(
+                          tx(`选中发给 ${mail.to} 的草稿`, `Selected draft to ${mail.to}`),
+                          tx(`已选中发给 ${mail.to} 的草稿`, `Selected draft to ${mail.to}`)
+                        )
+                      }
                       className="rounded-xl p-2.5 text-left cursor-pointer"
                       style={{
                         backgroundColor: 'var(--grok-bot-bg-card)',
@@ -506,17 +546,17 @@ export function CloudComputerPanel({
               {cloud.scene === 'invoices' && (
                 <div className="flex flex-col gap-1.5">
                   <div className="text-[13px] font-semibold mb-1" style={{ color: 'var(--grok-bot-rich-ink)' }}>
-                    Q4 Invoices
+                    {tx('Q4 发票', 'Q4 Invoices')}
                   </div>
                   {[
-                    { id: 'INV-412', vendor: 'Northwind Studio', status: 'Matched', ok: true },
-                    { id: 'INV-419', vendor: 'Helios Freight', status: 'Matched', ok: true },
-                    { id: 'INV-425', vendor: 'Marlow & Co', status: 'Missing PDF', ok: false },
+                    { id: 'INV-412', vendor: 'Northwind Studio', status: tx('已匹配', 'Matched'), ok: true },
+                    { id: 'INV-419', vendor: 'Helios Freight', status: tx('已匹配', 'Matched'), ok: true },
+                    { id: 'INV-425', vendor: 'Marlow & Co', status: tx('缺失 PDF', 'Missing PDF'), ok: false },
                   ].map((row) => (
                     <button
                       key={row.id}
                       type="button"
-                      onClick={() => handleBrowserAction(`Reviewed invoice ${row.id}`)}
+                      onClick={() => handleBrowserAction(tx(`查阅发票 ${row.id}`, `Reviewed invoice ${row.id}`))}
                       className="flex items-center justify-between rounded-xl px-3 py-2 text-[12px] cursor-pointer"
                       style={{ backgroundColor: 'var(--grok-bot-bg-card)' }}
                     >
@@ -581,7 +621,7 @@ export function CloudComputerPanel({
                         : '0.5px solid rgba(255,255,255,0.18)',
                   }}
                 >
-                  {cloud.inControl ? 'You' : activeBot.name}
+                  {cloud.inControl ? tx('你', 'You') : activeBot.name}
                 </span>
               </div>
             </div>
@@ -598,7 +638,10 @@ export function CloudComputerPanel({
               >
                 <Check className="w-3 h-3 shrink-0" style={{ color: 'var(--grok-bot-text-success)' }} />
                 <span className="truncate">
-                  {cloud.teachTask.capturedSteps.length} steps · Last: {cloud.teachTask.capturedSteps[cloud.teachTask.capturedSteps.length - 1]}
+                  {tx(
+                    `${cloud.teachTask.capturedSteps.length} 步 · 最新：${cloud.teachTask.capturedSteps[cloud.teachTask.capturedSteps.length - 1]}`,
+                    `${cloud.teachTask.capturedSteps.length} steps · Last: ${cloud.teachTask.capturedSteps[cloud.teachTask.capturedSteps.length - 1]}`
+                  )}
                 </span>
               </div>
             )}
@@ -650,7 +693,7 @@ export function CloudComputerPanel({
                           : 'var(--grok-bot-text-secondary)',
                     }}
                   >
-                    {line.output}
+                    {localize(line.output)}
                   </pre>
                 </div>
               ))}
@@ -669,7 +712,7 @@ export function CloudComputerPanel({
                           : 'var(--grok-bot-text-secondary)',
                     }}
                   >
-                    {line.output}
+                    {localize(line.output)}
                   </pre>
                 </div>
               ))}
@@ -690,7 +733,7 @@ export function CloudComputerPanel({
                 type="text"
                 value={termInput}
                 onChange={(e) => setTermInput(e.target.value)}
-                placeholder="Run command…"
+                placeholder={tx('输入命令…', 'Run command…')}
                 className="flex-1 bg-transparent outline-none text-[12px]"
                 style={{ color: 'var(--grok-bot-text-primary)' }}
               />
@@ -727,7 +770,7 @@ export function CloudComputerPanel({
                         {file.name}
                       </div>
                       <div className="text-[11px] font-mono" style={{ color: 'var(--grok-bot-rich-ink-3)' }}>
-                        {file.size} · {file.updatedAt}
+                        {file.size} · {localize(file.updatedAt)}
                       </div>
                     </div>
                   </button>
@@ -743,7 +786,11 @@ export function CloudComputerPanel({
                   </span>
                   <button
                     type="button"
-                    onClick={() => onToast(`已模拟下载 ${selectedFile.name}`)}
+                    onClick={() =>
+                      onToast(
+                        tx(`已模拟下载 ${selectedFile.name}`, `Downloaded ${selectedFile.name} (demo)`)
+                      )
+                    }
                     className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium cursor-pointer shrink-0"
                     style={{
                       backgroundColor: 'var(--grok-bot-bg-card)',
@@ -751,7 +798,7 @@ export function CloudComputerPanel({
                     }}
                   >
                     <Download className="w-3 h-3" />
-                    <span>Download</span>
+                    <span>{tx('下载', 'Download')}</span>
                   </button>
                 </div>
                 <pre
@@ -761,7 +808,7 @@ export function CloudComputerPanel({
                     color: 'var(--grok-bot-rich-ink-2)',
                   }}
                 >
-                  {selectedFile.preview}
+                  {localize(selectedFile.preview)}
                 </pre>
               </div>
             )}
@@ -781,7 +828,7 @@ export function CloudComputerPanel({
             icon={<Hand className="w-3 h-3" />}
             onClick={onToggleControl}
           >
-            {cloud.inControl ? 'Hand back' : 'Take control'}
+            {cloud.inControl ? tx('交还控制', 'Hand back') : tx('接管控制', 'Take control')}
           </PillButton>
           {!cloud.inControl && !isRecording && (
             <PillButton
@@ -790,7 +837,7 @@ export function CloudComputerPanel({
               icon={<Play className="w-3 h-3" />}
               onClick={onSimulateCursor}
             >
-              Step
+              {tx('单步', 'Step')}
             </PillButton>
           )}
         </div>
@@ -798,7 +845,7 @@ export function CloudComputerPanel({
           className="text-[11px] truncate"
           style={{ color: 'var(--grok-bot-text-tertiary)' }}
         >
-          {cloud.statusText}
+          {localize(cloud.statusText)}
         </span>
       </div>
     </aside>

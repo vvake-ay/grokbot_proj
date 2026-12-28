@@ -1136,6 +1136,7 @@ export function createSeedMeeting(): MeetingState {
 export function createInitialWorkspaceState(now = Date.now()): WorkspaceSnapshot {
   return {
     version: WORKSPACE_SCHEMA_VERSION,
+    locale: 'en',
     themePreference: 'light',
     activeDesktopBotId: 'launch-bot',
     activeMobileBotId: 'sales-outbound',

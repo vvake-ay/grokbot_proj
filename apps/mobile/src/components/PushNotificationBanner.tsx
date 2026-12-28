@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check, X } from 'lucide-react';
-import { useGrokBotStore } from '@grok-bot/core';
+import { useGrokBotStore, useLocale } from '@grok-bot/core';
 import { BotAvatar, GROK_SPRING_POP } from '@grok-bot/design-system';
 
 export interface PushNotificationBannerProps {
@@ -12,6 +12,7 @@ export function PushNotificationBanner({
   onOpen,
   onQuickApprove,
 }: PushNotificationBannerProps) {
+  const { tx, localize } = useLocale();
   const resolvedTheme = useGrokBotStore((s) => s.resolvedTheme);
   const banner = useGrokBotStore((s) => s.activePushBanner);
   const messagesByBot = useGrokBotStore((s) => s.messagesByBot);
@@ -90,14 +91,14 @@ export function PushNotificationBanner({
                   className="text-[11px] leading-[14px]"
                   style={{ color: 'var(--grok-bot-text-tertiary)' }}
                 >
-                  now
+                  {tx('刚刚', 'now')}
                 </span>
               </div>
               <p
                 className="mt-0.5 truncate text-[12.5px] leading-[16px]"
                 style={{ color: 'var(--grok-bot-text-secondary)' }}
               >
-                {banner.title}
+                {localize(banner.title)}
               </p>
             </div>
 
@@ -116,12 +117,12 @@ export function PushNotificationBanner({
                   }}
                 >
                   <Check size={12} strokeWidth={2.4} />
-                  <span>Approve</span>
+                  <span>{tx('批准', 'Approve')}</span>
                 </button>
               )}
               <button
                 type="button"
-                aria-label="Dismiss notification"
+                aria-label={tx('关闭通知', 'Dismiss notification')}
                 onClick={() => dismissPushBanner()}
                 className="press-scale-btn flex h-[28px] w-[28px] items-center justify-center rounded-full"
                 style={{

@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { Bell, LayoutGrid, MessageSquare, SlidersHorizontal } from 'lucide-react';
+import { useLocale } from '@grok-bot/core';
 import { GROK_SPRING_TAB } from '@grok-bot/design-system';
 import { HomeIndicator } from './StatusBar';
 
@@ -16,13 +17,14 @@ export interface BottomTabBarProps {
 
 const TAB_ITEMS: Array<{
   id: MobileTabId;
-  label: string;
+  zhLabel: string;
+  enLabel: string;
   Icon: typeof LayoutGrid;
 }> = [
-  { id: 'bots', label: 'Bots', Icon: LayoutGrid },
-  { id: 'threads', label: 'Threads', Icon: MessageSquare },
-  { id: 'activity', label: 'Activity', Icon: Bell },
-  { id: 'settings', label: 'Settings', Icon: SlidersHorizontal },
+  { id: 'bots', zhLabel: '助手', enLabel: 'Bots', Icon: LayoutGrid },
+  { id: 'threads', zhLabel: '会话', enLabel: 'Threads', Icon: MessageSquare },
+  { id: 'activity', zhLabel: '动态', enLabel: 'Activity', Icon: Bell },
+  { id: 'settings', zhLabel: '设置', enLabel: 'Settings', Icon: SlidersHorizontal },
 ];
 
 export function BottomTabBar({
@@ -33,9 +35,10 @@ export function BottomTabBar({
   threadsUnreadCount,
   pendingApprovalCount,
 }: BottomTabBarProps) {
+  const { tx } = useLocale();
   return (
     <motion.nav
-      aria-label="Primary navigation"
+      aria-label={tx('主导航', 'Primary navigation')}
       initial={{ y: 24, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       exit={{ y: 72, opacity: 0 }}
@@ -47,7 +50,7 @@ export function BottomTabBar({
       }}
     >
       <div className="grid h-[56px] grid-cols-4 items-center px-2">
-        {TAB_ITEMS.map(({ id, label, Icon }) => {
+        {TAB_ITEMS.map(({ id, zhLabel, enLabel, Icon }) => {
           const isActive = activeTab === id;
           const showBotDot = id === 'bots' && (botsHasApproval || botsHasUnread);
           const showThreadCount = id === 'threads' && threadsUnreadCount > 0;
@@ -120,10 +123,10 @@ export function BottomTabBar({
                 )}
               </span>
               <span
-                className="relative z-10 text-[10px] leading-[12px]"
+                className="relative z-10 whitespace-nowrap text-[10px] leading-[12px]"
                 style={{ fontWeight: isActive ? 600 : 500 }}
               >
-                {label}
+                {tx(zhLabel, enLabel)}
               </span>
             </button>
           );

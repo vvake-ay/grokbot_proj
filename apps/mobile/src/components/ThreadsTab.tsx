@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
-import { useGrokBotStore, type Bot } from '@grok-bot/core';
+import { useGrokBotStore, useLocale, type Bot } from '@grok-bot/core';
 import { BotAvatar, StatusBadge, StatusSpinner } from '@grok-bot/design-system';
 
 export interface ThreadsTabProps {
@@ -45,6 +45,7 @@ function ThreadAvatarStack({ bot, botsById }: { bot: Bot; botsById: Map<string, 
 }
 
 export function ThreadsTab({ onSelectBot, onToast }: ThreadsTabProps) {
+  const { tx, localize } = useLocale();
   const bots = useGrokBotStore((s) => s.bots);
   const messagesByBot = useGrokBotStore((s) => s.messagesByBot);
   const lastSyncedAt = useGrokBotStore((s) => s.lastSyncedAt);
@@ -79,12 +80,27 @@ export function ThreadsTab({ onSelectBot, onToast }: ThreadsTabProps) {
       });
   }, [bots, messagesByBot, filter]);
 
+  const filterLabel = (f: ThreadFilter) => {
+    switch (f) {
+      case 'All':
+        return tx('全部', 'All');
+      case 'Needs Approval':
+        return tx('待审批', 'Needs Approval');
+      case 'Running':
+        return tx('运行中', 'Running');
+      case 'Unread':
+        return tx('未读', 'Unread');
+      case 'Group':
+        return tx('群组', 'Group');
+    }
+  };
+
   const handleRefresh = () => {
     if (refreshing) return;
     setRefreshing(true);
     window.setTimeout(() => {
       setRefreshing(false);
-      onToast('Threads synced across devices');
+      onToast(tx('会话已跨设备同步', 'Threads synced across devices'));
     }, 520);
   };
 
@@ -97,13 +113,13 @@ export function ThreadsTab({ onSelectBot, onToast }: ThreadsTabProps) {
             className="text-[28px] font-[525] leading-[32px] tracking-[-0.015em]"
             style={{ color: 'var(--mobile-phone-text-primary)' }}
           >
-            Threads
+            {tx('会话', 'Threads')}
           </h1>
         </div>
         <button
           type="button"
           onClick={handleRefresh}
-          aria-label="Sync threads"
+          aria-label={tx('同步会话', 'Sync threads')}
           className="ios-glass press-scale-btn flex h-[34px] items-center gap-1.5 rounded-full px-3 text-[12px] font-medium"
           style={{ color: 'var(--mobile-phone-text-primary)' }}
         >
@@ -112,7 +128,7 @@ export function ThreadsTab({ onSelectBot, onToast }: ThreadsTabProps) {
             strokeWidth={2}
             className={refreshing ? 'animate-bot-spin' : undefined}
           />
-          <span className="tabular-nums">{refreshing ? 'Syncing' : lastSyncedAt}</span>
+          <span className="tabular-nums">{refreshing ? tx('同步中', 'Syncing') : localize(lastSyncedAt)}</span>
         </button>
       </header>
 
@@ -136,7 +152,7 @@ export function ThreadsTab({ onSelectBot, onToast }: ThreadsTabProps) {
                     : 'var(--mobile-phone-text-soft)',
                 }}
               >
-                {item}
+                {filterLabel(item)}
               </button>
             );
           })}
@@ -176,14 +192,14 @@ export function ThreadsTab({ onSelectBot, onToast }: ThreadsTabProps) {
                       className="tabular-nums shrink-0 text-[12px]"
                       style={{ color: 'var(--mobile-phone-muted)' }}
                     >
-                      {latestTime}
+                      {localize(latestTime)}
                     </span>
                   </div>
                   <p
                     className="mt-0.5 line-clamp-2 text-[13px] leading-[18px]"
                     style={{ color: 'var(--grok-bot-text-secondary)' }}
                   >
-                    {preview}
+                    {localize(preview)}
                   </p>
                 </div>
               </div>
@@ -195,25 +211,25 @@ export function ThreadsTab({ onSelectBot, onToast }: ThreadsTabProps) {
                       variant="working"
                       icon={<StatusSpinner size={11} strokeWidth={1.8} />}
                     >
-                      Running
+                      {tx('运行中', 'Running')}
                     </StatusBadge>
                   )}
                   {bot.status === 'needs_approval' && (
-                    <StatusBadge variant="control">Needs your OK</StatusBadge>
+                    <StatusBadge variant="control">{tx('待你确认', 'Needs your OK')}</StatusBadge>
                   )}
                   {bot.status === 'completed' && (
-                    <StatusBadge variant="success">Completed</StatusBadge>
+                    <StatusBadge variant="success">{tx('已完成', 'Completed')}</StatusBadge>
                   )}
                   {bot.status === 'idle' && (
                     <StatusBadge variant="neutral" dot={false}>
-                      Synced
+                      {tx('已同步', 'Synced')}
                     </StatusBadge>
                   )}
                   <span
                     className="truncate text-[11.5px]"
                     style={{ color: 'var(--mobile-phone-muted)' }}
                   >
-                    {bot.originTag ?? 'Synced · macOS'}
+                    {localize(bot.originTag ?? 'Synced · macOS')}
                   </span>
                 </div>
 
@@ -221,7 +237,7 @@ export function ThreadsTab({ onSelectBot, onToast }: ThreadsTabProps) {
                   className="tabular-nums shrink-0 text-[11.5px]"
                   style={{ color: 'var(--mobile-phone-muted)' }}
                 >
-                  {messageCount} msgs
+                  {tx(`${messageCount} 条消息`, `${messageCount} msgs`)}
                 </span>
               </div>
             </button>
@@ -230,7 +246,7 @@ export function ThreadsTab({ onSelectBot, onToast }: ThreadsTabProps) {
           {threads.length === 0 && (
             <div className="flex flex-col items-center gap-2 py-14 text-center">
               <p className="text-[13.5px]" style={{ color: 'var(--mobile-phone-muted)' }}>
-                No threads in “{filter}”
+                {tx(`“${filterLabel(filter)}”下暂无会话`, `No threads in “${filterLabel(filter)}”`)}
               </p>
               <button
                 type="button"
@@ -241,7 +257,7 @@ export function ThreadsTab({ onSelectBot, onToast }: ThreadsTabProps) {
                   color: 'var(--grok-bot-text-primary)',
                 }}
               >
-                Show all
+                {tx('显示全部', 'Show all')}
               </button>
             </div>
           )}

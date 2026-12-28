@@ -1,6 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  STORAGE_KEY,
+  createInitialWorkspaceState,
+  formatRemainingMinutes,
+  localizeText,
   setTransportAdapter,
+  translateText,
   useGrokBotStore,
   type BotTransportAdapter,
 } from '../index';
@@ -337,5 +342,209 @@ describe('@grok-bot/core workspace store', () => {
     expect(
       resetState.messagesByBot['launch-bot'].find((m) => m.kind === 'approval')?.approval?.status
     ).toBe('pending');
+  });
+
+  it('supports locale switching, default en, and backward-compatible snapshot restoration', async () => {
+    const store = useGrokBotStore.getState();
+    expect(store.locale).toBe('en');
+
+    store.setLocale('zh-CN');
+    expect(useGrokBotStore.getState().locale).toBe('zh-CN');
+
+    store.toggleLocale();
+    expect(useGrokBotStore.getState().locale).toBe('en');
+
+    store.toggleLocale();
+    expect(useGrokBotStore.getState().locale).toBe('zh-CN');
+
+    // Reset restores default 'en'
+    store.resetWorkspace();
+    expect(useGrokBotStore.getState().locale).toBe('en');
+
+    // Legacy snapshot missing `locale` should restore smoothly with default 'en'
+    const legacySnapshot = { ...createInitialWorkspaceState() } as Record<string, unknown>;
+    delete legacySnapshot.locale;
+    legacySnapshot.activeDesktopBotId = 'design-bot';
+    const fakeStorage = new Map<string, string>();
+    fakeStorage.set(STORAGE_KEY, JSON.stringify(legacySnapshot));
+
+    const prevWindow = (globalThis as { window?: unknown }).window;
+    (globalThis as { window?: unknown }).window = {
+      localStorage: {
+        getItem: (k: string) => fakeStorage.get(k) ?? null,
+        setItem: (k: string, v: string) => {
+          fakeStorage.set(k, v);
+        },
+      },
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    };
+
+    try {
+      vi.resetModules();
+      const reloaded = await import('../store');
+      expect(reloaded.useGrokBotStore.getState().locale).toBe('en');
+      expect(reloaded.useGrokBotStore.getState().activeDesktopBotId).toBe('design-bot');
+    } finally {
+      (globalThis as { window?: unknown }).window = prevWindow;
+    }
+  });
+
+  it('translates all seed workspace text categories and dynamic patterns via localizeText', () => {
+    expect(translateText('Team Bots', 'en')).toBe('Team Bots');
+    expect(localizeText('Team Bots', 'zh-CN')).toBe('团队 Bot');
+    expect(localizeText('Revenue & Ops', 'zh-CN')).toBe('营收与运营');
+    expect(localizeText('Approved · 14:29', 'zh-CN')).toBe('已批准 · 14:29');
+    expect(localizeText('Discarded · 14:29', 'zh-CN')).toBe('已拒绝 · 14:29');
+    expect(localizeText('Friday 7:48 AM', 'zh-CN')).toBe('周五 7:48');
+    expect(localizeText('Friday 9:20 AM', 'zh-CN')).toBe('周五 9:20');
+    expect(localizeText('Thursday 4:15 PM', 'zh-CN')).toBe('周四 16:15');
+    expect(localizeText('Synced · macOS', 'zh-CN')).toBe('已同步 · macOS');
+    expect(localizeText('From Slack', 'zh-CN')).toBe('来自 Slack');
+    expect(localizeText('Routine · 09:00', 'zh-CN')).toBe('定时任务 · 09:00');
+    expect(localizeText('Read-only', 'zh-CN')).toBe('只读');
+    expect(localizeText('Read & Write', 'zh-CN')).toBe('读写');
+    expect(localizeText('Coordinates', 'zh-CN')).toBe('仅坐标');
+
+    const seed = createInitialWorkspaceState();
+    const shouldTranslate: string[] = [
+      ...seed.sections.map((s) => s.title),
+      ...seed.bots.flatMap((b) => [
+        b.role,
+        b.description,
+        b.lastPreview,
+        ...(b.workingLabel ? [b.workingLabel] : []),
+        ...(b.originTag ? [b.originTag] : []),
+        ...b.memoryNotes,
+        ...b.skills.flatMap((sk) => [sk.title, sk.description, ...sk.steps]),
+      ]),
+      ...Object.values(seed.messagesByBot).flatMap((msgs) =>
+        msgs.flatMap((m) => [
+          ...(m.text ? [m.text] : []),
+          ...(m.groupDivider ? [m.groupDivider] : []),
+          ...(m.choicePrompt ? [m.choicePrompt] : []),
+          ...(m.choiceOptions ? m.choiceOptions.flatMap((o) => [o.label, o.description ?? '']) : []),
+          ...(m.receiptItems ? m.receiptItems.flatMap((r) => [r.label, r.detail]) : []),
+          ...(m.approval
+            ? [
+                m.approval.eyebrow,
+                m.approval.title,
+                m.approval.subtitle,
+                m.approval.primaryLabel,
+                m.approval.secondaryLabel,
+                ...(m.approval.detailPreview
+                  ? [
+                      m.approval.detailPreview.subject ?? '',
+                      m.approval.detailPreview.body,
+                      ...(m.approval.detailPreview.meta ?? []),
+                    ]
+                  : []),
+              ]
+            : []),
+        ])
+      ),
+      seed.cloudComputer.statusText,
+      seed.cloudComputer.agentCursor.label,
+      seed.cloudComputer.teachTask.botName,
+      ...seed.cloudComputer.terminalLines.map((t) => t.output),
+      ...seed.cloudComputer.steps.flatMap((st) => [st.title, st.detail]),
+      ...seed.cloudComputer.files.map((f) => f.preview),
+      ...seed.routines.flatMap((r) => [r.title, r.scheduleLabel, r.skillName, r.lastRunAt, r.nextRunAt]),
+      ...seed.auditLogs.flatMap((l) => [l.action, l.detail]),
+      ...seed.phoneConnectors.flatMap((c) => [c.name, c.description, c.permission, c.platform]),
+      ...seed.appConnectors.map((c) => c.category),
+      ...seed.approvalRules.flatMap((r) => [r.pattern, r.scope]),
+      ...seed.exploreTemplates.flatMap((t) => [t.tagline, t.samplePrompt, t.defaultSkill, t.category]),
+      ...seed.notifications.flatMap((n) => [n.title, n.body, n.timestamp]),
+      seed.meeting.title,
+      seed.meeting.transcriptSnippet,
+      ...seed.meeting.participants.map((p) => p.role),
+    ].filter(Boolean);
+
+    // Intentionally preserved brand/technical/code/CSV literals
+    const preservedLiterals = new Set([
+      'iPhone',
+      '16:9 4K ProRes · 1.8 GB',
+      'week,activation_rate,nrr,active_bots\n2026-W50,41.8%,118.4%,284\n2026-W51,47.7%,121.2%,319',
+      'export const followUpDelayDays = 3;\nexport const maxBatchWithoutApproval = 5;',
+    ]);
+
+    const untranslated = shouldTranslate.filter(
+      (s) => !preservedLiterals.has(s) && localizeText(s, 'zh-CN') === s
+    );
+    expect(untranslated).toEqual([]);
+  });
+
+  it('formats remaining minutes in both en and zh-CN', () => {
+    const now = 1_700_000_000_000;
+    const future = now + 24 * 60 * 1000;
+    expect(formatRemainingMinutes(future, now)).toBe('24m left');
+    expect(formatRemainingMinutes(future, now, 'en')).toBe('24m left');
+    expect(formatRemainingMinutes(future, now, 'zh-CN')).toBe('24 分钟剩余');
+    expect(formatRemainingMinutes(now - 1000, now, 'en')).toBe('Expired');
+    expect(formatRemainingMinutes(now - 1000, now, 'zh-CN')).toBe('已过期');
+    expect(formatRemainingMinutes(Date.now() + 5 * 60 * 1000, 'zh-CN')).toBe('5 分钟剩余');
+  });
+
+  it('produces Chinese simulated replies, approvals, teach tasks, routines, and demo scenarios in zh-CN mode', () => {
+    const store = useGrokBotStore.getState();
+    store.setLocale('zh-CN');
+
+    // Send message triggering approval
+    store.sendMessage('launch-bot', '请发送最终版渠道邮件并审批');
+    expect(useGrokBotStore.getState().bots.find((b) => b.id === 'launch-bot')?.workingLabel).toBe('正在生成审批');
+    vi.advanceTimersByTime(1100);
+
+    let state = useGrokBotStore.getState();
+    const lastThree = state.messagesByBot['launch-bot'].slice(-3);
+    expect(lastThree[0].kind).toBe('agent');
+    expect(lastThree[0].text).toContain('已为');
+    expect(lastThree[1].kind).toBe('receipt');
+    expect(lastThree[1].text).toBe('执行检查：');
+    expect(lastThree[2].kind).toBe('approval');
+    expect(lastThree[2].approval?.eyebrow).toContain('请求确认');
+    expect(lastThree[2].approval?.primaryLabel).toBe('发送邮件');
+    expect(lastThree[2].approval?.secondaryLabel).toBe('拒绝');
+    expect(state.activePushBanner?.title).toContain('请求确认');
+    expect(state.notifications[0].title).toContain('请求确认');
+
+    // Resolve approval in zh-CN
+    store.resolveApproval('launch-bot', lastThree[2].id, 'approve', 'once');
+    vi.advanceTimersByTime(500);
+    state = useGrokBotStore.getState();
+    expect(state.messagesByBot['launch-bot'].at(-1)?.text).toContain('已批准 ·');
+
+    // Demo scenario: approval_push
+    store.triggerDemoScenario('approval_push');
+    state = useGrokBotStore.getState();
+    expect(state.activePushBanner?.title).toBe('Sales Outbound 请求确认');
+    expect(state.activePushBanner?.body).toBe('发送 5 封跟进邮件？');
+    expect(state.messagesByBot['sales-outbound'].at(-1)?.approval?.primaryLabel).toBe('发送邮件');
+
+    // Demo scenario: cloud_takeover & proactive_ping
+    store.triggerDemoScenario('cloud_takeover');
+    expect(useGrokBotStore.getState().cloudComputer.statusText).toBe('等待 SSO / 二次验证确认');
+    store.triggerDemoScenario('proactive_ping');
+    expect(useGrokBotStore.getState().activePushBanner?.title).toBe('Expense Bot · 主动动态');
+
+    // Teach a task in zh-CN
+    store.startTeachTask('data-bot');
+    expect(useGrokBotStore.getState().cloudComputer.statusText).toContain('正在观看并学习');
+    store.recordTeachStep('导出群组 CSV');
+    store.stopTeachTask();
+    expect(useGrokBotStore.getState().messagesByBot['data-bot'].at(-1)?.text).toContain('已创建定时任务 ·');
+
+    // Screen selection in zh-CN
+    store.injectScreenSelection('design-bot', {
+      sourceApp: 'Figma',
+      regionLabel: '审批卡片 / 深色',
+      excerpt: '背景 #262626 与 0.5px 描边',
+    });
+    vi.advanceTimersByTime(700);
+    expect(useGrokBotStore.getState().messagesByBot['design-bot'].at(-1)?.text).toContain('我已查看来自 Figma');
+
+    // Run routine in zh-CN
+    store.runRoutineNow('rt-weekly-report');
+    expect(useGrokBotStore.getState().messagesByBot['data-bot'].at(-1)?.text).toContain('已运行定时任务 ·');
   });
 });

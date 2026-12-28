@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check, Plus, Search, X } from 'lucide-react';
-import { useGrokBotStore } from '@grok-bot/core';
+import { useGrokBotStore, useLocale } from '@grok-bot/core';
 import { BotAvatar, GROK_SPRING_SHEET } from '@grok-bot/design-system';
 
 export interface ExploreBotsSheetProps {
@@ -15,6 +15,7 @@ export function ExploreBotsSheet({
   onClose,
   onInstalled,
 }: ExploreBotsSheetProps) {
+  const { tx, localize } = useLocale();
   const templates = useGrokBotStore((s) => s.exploreTemplates);
   const bots = useGrokBotStore((s) => s.bots);
   const installExploreBot = useGrokBotStore((s) => s.installExploreBot);
@@ -35,10 +36,11 @@ export function ExploreBotsSheet({
       return (
         tpl.name.toLowerCase().includes(q) ||
         tpl.creator.toLowerCase().includes(q) ||
-        tpl.tagline.toLowerCase().includes(q)
+        tpl.tagline.toLowerCase().includes(q) ||
+        localize(tpl.tagline).toLowerCase().includes(q)
       );
     });
-  }, [templates, query, filter]);
+  }, [templates, query, filter, localize]);
 
   return (
     <AnimatePresence>
@@ -56,7 +58,7 @@ export function ExploreBotsSheet({
           <motion.section
             role="dialog"
             aria-modal="true"
-            aria-label="Explore Ready-made Bots"
+            aria-label={tx('探索精选模板助手', 'Explore Ready-made Bots')}
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
@@ -82,18 +84,18 @@ export function ExploreBotsSheet({
                   className="text-[20px] font-semibold tracking-[-0.015em]"
                   style={{ color: 'var(--grok-bot-text-primary)' }}
                 >
-                  Ready-made Bots
+                  {tx('精选模板助手', 'Ready-made Bots')}
                 </h2>
                 <p
                   className="mt-0.5 text-[12.5px] leading-[17px]"
                   style={{ color: 'var(--grok-bot-text-secondary)' }}
                 >
-                  Handpicked templates synced with desktop.
+                  {tx('精选模板已与桌面端同步。', 'Handpicked templates synced with desktop.')}
                 </p>
               </div>
               <button
                 type="button"
-                aria-label="Close explore"
+                aria-label={tx('关闭探索', 'Close explore')}
                 onClick={onClose}
                 className="press-scale-btn flex h-[32px] w-[32px] shrink-0 items-center justify-center rounded-full"
                 style={{
@@ -119,7 +121,7 @@ export function ExploreBotsSheet({
                   type="text"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search by creator or bot name"
+                  placeholder={tx('按创作者或助手名称搜索', 'Search by creator or bot name')}
                   className="min-w-0 flex-1 bg-transparent text-[13.5px] outline-none placeholder:text-[var(--mobile-phone-placeholder)]"
                   style={{ color: 'var(--grok-bot-text-primary)' }}
                 />
@@ -145,7 +147,7 @@ export function ExploreBotsSheet({
                         : 'var(--grok-bot-text-secondary)',
                     }}
                   >
-                    {item}
+                    {item === 'All' ? tx('全部', 'All') : localize(item)}
                   </button>
                 );
               })}
@@ -187,13 +189,13 @@ export function ExploreBotsSheet({
                       className="mt-0.5 w-full truncate text-[11.5px]"
                       style={{ color: 'var(--mobile-phone-muted)' }}
                     >
-                      by {tpl.creator}
+                      {tx(`由 ${tpl.creator} 创建`, `by ${tpl.creator}`)}
                     </div>
                     <p
                       className="mt-1.5 line-clamp-2 min-h-[30px] text-[11.5px] leading-[15px]"
                       style={{ color: 'var(--grok-bot-text-secondary)' }}
                     >
-                      {tpl.tagline}
+                      {localize(tpl.tagline)}
                     </p>
 
                     <button
@@ -219,12 +221,12 @@ export function ExploreBotsSheet({
                       {added ? (
                         <>
                           <Check size={13} strokeWidth={2.3} />
-                          <span>Added</span>
+                          <span>{tx('已添加', 'Added')}</span>
                         </>
                       ) : (
                         <>
                           <Plus size={13} strokeWidth={2.3} />
-                          <span>Add</span>
+                          <span>{tx('添加', 'Add')}</span>
                         </>
                       )}
                     </button>
@@ -237,7 +239,7 @@ export function ExploreBotsSheet({
                   className="col-span-2 py-10 text-center text-[13px]"
                   style={{ color: 'var(--mobile-phone-muted)' }}
                 >
-                  No matching templates
+                  {tx('暂无匹配模板', 'No matching templates')}
                 </div>
               )}
             </div>

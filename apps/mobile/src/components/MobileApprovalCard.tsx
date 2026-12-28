@@ -1,7 +1,12 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check, ChevronDown, Clock, MoreHorizontal, X } from 'lucide-react';
-import type { ApprovalCardData, ApprovalRuleChoice } from '@grok-bot/core';
+import {
+  formatRemainingMinutes,
+  useLocale,
+  type ApprovalCardData,
+  type ApprovalRuleChoice,
+} from '@grok-bot/core';
 import { StatusSpinner } from '@grok-bot/design-system';
 
 export interface MobileApprovalCardProps {
@@ -11,20 +16,13 @@ export interface MobileApprovalCardProps {
   onToast?: (text: string) => void;
 }
 
-const CATEGORY_LABEL: Record<ApprovalCardData['category'], string> = {
-  send: 'Send',
-  spend: 'Spend',
-  publish: 'Publish',
-  delete: 'Delete',
-  schedule: 'Schedule',
+const CATEGORY_LABEL: Record<ApprovalCardData['category'], { zh: string; en: string }> = {
+  send: { zh: '发送', en: 'Send' },
+  spend: { zh: '支出', en: 'Spend' },
+  publish: { zh: '发布', en: 'Publish' },
+  delete: { zh: '删除', en: 'Delete' },
+  schedule: { zh: '排期', en: 'Schedule' },
 };
-
-function formatMinsLeft(expiresAt: number, now: number): string {
-  const diff = expiresAt - now;
-  if (diff <= 0) return 'Expired';
-  const mins = Math.ceil(diff / 60000);
-  return `${mins}m left`;
-}
 
 export function MobileApprovalCard({
   approval,
@@ -32,6 +30,7 @@ export function MobileApprovalCard({
   onResolve,
   onToast,
 }: MobileApprovalCardProps) {
+  const { locale, tx, localize } = useLocale();
   const [expandedMeta, setExpandedMeta] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [now, setNow] = useState(() => Date.now());
@@ -60,7 +59,11 @@ export function MobileApprovalCard({
     const isReviewStyle = /review|edit/i.test(approval.secondaryLabel);
     if (isReviewStyle && approval.detailPreview) {
       setExpandedMeta((v) => !v);
-      onToast?.(expandedMeta ? 'Collapsed preview' : 'Expanded full details');
+      onToast?.(
+        expandedMeta
+          ? tx('已收起预览', 'Collapsed preview')
+          : tx('已展开完整详情', 'Expanded full details'),
+      );
       return;
     }
     handleAction('deny', 'deny_once');
@@ -85,7 +88,7 @@ export function MobileApprovalCard({
                 : 'var(--grok-bot-rich-ink-2)',
             }}
           >
-            {approval.eyebrow}
+            {localize(approval.eyebrow)}
           </span>
           <span
             className="inline-flex h-[18px] shrink-0 items-center rounded-full px-1.5 text-[10.5px] font-medium"
@@ -96,7 +99,7 @@ export function MobileApprovalCard({
                 : 'var(--grok-bot-rich-ink-2)',
             }}
           >
-            {CATEGORY_LABEL[approval.category]}
+            {tx(CATEGORY_LABEL[approval.category].zh, CATEGORY_LABEL[approval.category].en)}
           </span>
         </div>
 
@@ -107,14 +110,14 @@ export function MobileApprovalCard({
               style={{ color: 'var(--grok-bot-text-warning)' }}
             >
               <Clock size={10.5} strokeWidth={2} />
-              <span>{formatMinsLeft(approval.expiresAt, now)}</span>
+              <span>{formatRemainingMinutes(approval.expiresAt, now, locale)}</span>
             </span>
           )}
           {isPending && (
             <div className="relative">
               <button
                 type="button"
-                aria-label="Approval permission options"
+                aria-label={tx('审批权限选项', 'Approval permission options')}
                 onClick={() => setMenuOpen((v) => !v)}
                 className="press-scale-btn flex h-[24px] w-[24px] items-center justify-center rounded-full"
                 style={{ color: 'var(--grok-bot-rich-ink-3)' }}
@@ -142,10 +145,10 @@ export function MobileApprovalCard({
                     >
                       {(
                         [
-                          { label: 'Allow once', decision: 'approve', rule: 'once' },
-                          { label: 'Always allow', decision: 'approve', rule: 'always' },
-                          { label: 'Deny once', decision: 'deny', rule: 'deny_once' },
-                          { label: 'Never', decision: 'deny', rule: 'never', danger: true },
+                          { label: tx('仅允许一次', 'Allow once'), decision: 'approve', rule: 'once' },
+                          { label: tx('始终允许', 'Always allow'), decision: 'approve', rule: 'always' },
+                          { label: tx('仅拒绝一次', 'Deny once'), decision: 'deny', rule: 'deny_once' },
+                          { label: tx('永不允许', 'Never'), decision: 'deny', rule: 'never', danger: true },
                         ] as const
                       ).map((opt) => (
                         <button
@@ -181,7 +184,7 @@ export function MobileApprovalCard({
             : 'var(--grok-bot-rich-ink)',
         }}
       >
-        {approval.title}
+        {localize(approval.title)}
       </h3>
       <p
         className="mt-0.5 text-[12.5px] leading-[17px]"
@@ -191,7 +194,7 @@ export function MobileApprovalCard({
             : 'var(--grok-bot-rich-ink-2)',
         }}
       >
-        {approval.subtitle}
+        {localize(approval.subtitle)}
       </p>
 
       {/* 内嵌邮件 / 详情预览面板（1:1 复刻官图比例） */}
@@ -213,7 +216,9 @@ export function MobileApprovalCard({
               className="truncate text-[11.5px] font-medium"
               style={{ color: 'var(--grok-bot-rich-ink-2)' }}
             >
-              {approval.detailPreview.subject ?? 'Preview details'}
+              {approval.detailPreview.subject
+                ? localize(approval.detailPreview.subject)
+                : tx('预览详情', 'Preview details')}
             </span>
             <ChevronDown
               size={13}
@@ -234,14 +239,14 @@ export function MobileApprovalCard({
               <dl className="mb-2 space-y-1 border-b pb-2 text-[11.5px]" style={{ borderColor: 'var(--grok-bot-rich-hairline)' }}>
                 {approval.detailPreview.from && (
                   <div className="flex gap-2">
-                    <dt className="w-[46px] shrink-0" style={{ color: 'var(--grok-bot-rich-ink-4)' }}>From</dt>
-                    <dd className="min-w-0 truncate" style={{ color: 'var(--grok-bot-rich-ink-2)' }}>{approval.detailPreview.from}</dd>
+                    <dt className="w-[46px] shrink-0" style={{ color: 'var(--grok-bot-rich-ink-4)' }}>{tx('发件人', 'From')}</dt>
+                    <dd className="min-w-0 truncate" style={{ color: 'var(--grok-bot-rich-ink-2)' }}>{localize(approval.detailPreview.from)}</dd>
                   </div>
                 )}
                 {approval.detailPreview.to && (
                   <div className="flex gap-2">
-                    <dt className="w-[46px] shrink-0" style={{ color: 'var(--grok-bot-rich-ink-4)' }}>To</dt>
-                    <dd className="min-w-0 truncate" style={{ color: 'var(--grok-bot-rich-ink-2)' }}>{approval.detailPreview.to}</dd>
+                    <dt className="w-[46px] shrink-0" style={{ color: 'var(--grok-bot-rich-ink-4)' }}>{tx('收件人', 'To')}</dt>
+                    <dd className="min-w-0 truncate" style={{ color: 'var(--grok-bot-rich-ink-2)' }}>{localize(approval.detailPreview.to)}</dd>
                   </div>
                 )}
               </dl>
@@ -256,7 +261,7 @@ export function MobileApprovalCard({
                 : 'var(--grok-bot-rich-ink)',
             }}
           >
-            {approval.detailPreview.body}
+            {localize(approval.detailPreview.body)}
           </p>
 
           {approval.detailPreview.meta && approval.detailPreview.meta.length > 0 && (
@@ -270,7 +275,7 @@ export function MobileApprovalCard({
                     color: 'var(--grok-bot-rich-ink-3)',
                   }}
                 >
-                  {item}
+                  {localize(item)}
                 </span>
               ))}
             </div>
@@ -307,10 +312,10 @@ export function MobileApprovalCard({
               {isSubmitting ? (
                 <>
                   <StatusSpinner size={13} strokeWidth={1.8} color="currentColor" />
-                  <span>Working</span>
+                  <span>{tx('处理中', 'Working')}</span>
                 </>
               ) : (
-                <span>{approval.primaryLabel}</span>
+                <span>{localize(approval.primaryLabel)}</span>
               )}
             </button>
 
@@ -325,7 +330,7 @@ export function MobileApprovalCard({
                 border: '1px solid var(--grok-bot-border-default)',
               }}
             >
-              {approval.secondaryLabel}
+              {localize(approval.secondaryLabel)}
             </button>
           </div>
         </div>
@@ -346,7 +351,8 @@ export function MobileApprovalCard({
                 <Check size={11} strokeWidth={2.8} />
               </span>
               <span style={{ color: 'var(--grok-bot-rich-success-ink)' }}>
-                Approved{approval.resolvedAt ? ` · ${approval.resolvedAt}` : ''}
+                {tx('已批准', 'Approved')}
+                {approval.resolvedAt ? ` · ${localize(approval.resolvedAt)}` : ''}
               </span>
             </>
           ) : (
@@ -361,8 +367,10 @@ export function MobileApprovalCard({
                 <X size={11} strokeWidth={2.6} />
               </span>
               <span style={{ color: 'var(--grok-bot-rich-ink-3)' }}>
-                {approval.status === 'expired' ? 'Expired (30m)' : 'Discarded'}
-                {approval.resolvedAt ? ` · ${approval.resolvedAt}` : ''}
+                {approval.status === 'expired'
+                  ? tx('已过期（30 分钟）', 'Expired (30m)')
+                  : tx('已拒绝', 'Discarded')}
+                {approval.resolvedAt ? ` · ${localize(approval.resolvedAt)}` : ''}
               </span>
             </>
           )}

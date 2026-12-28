@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   CalendarClock,
   Compass,
+  Languages,
   Moon,
   Plus,
   ScanEye,
@@ -12,7 +13,7 @@ import {
   Video,
 } from 'lucide-react';
 import { BotAvatar, GROK_EASE_OUT, Kbd } from '@grok-bot/design-system';
-import type { Bot, ResolvedTheme } from '@grok-bot/core';
+import { useLocale, type Bot, type ResolvedTheme } from '@grok-bot/core';
 
 export interface CommandPaletteProps {
   open: boolean;
@@ -53,6 +54,7 @@ export function CommandPalette({
   onOpenSettings,
   onToggleTheme,
 }: CommandPaletteProps) {
+  const { locale, toggleLocale, tx, localize } = useLocale();
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -70,32 +72,80 @@ export function CommandPalette({
       id: `bot-${b.id}`,
       group: 'Bots',
       label: b.name,
-      sub: b.lastPreview,
+      sub: localize(b.lastPreview),
       bot: b,
       onRun: () => onSelectBot(b.id),
     }));
 
     const actionItems: PaletteItem[] = [
-      { id: 'act-new', group: 'Actions', label: 'New Bot', sub: '⌘N', icon: Plus, onRun: onOpenCreateBot },
-      { id: 'act-explore', group: 'Actions', label: 'Explore Bots', sub: 'Marketplace templates', icon: Compass, onRun: onOpenExplore },
-      { id: 'act-routines', group: 'Actions', label: 'Open Routines', sub: 'Weekly schedule & triggers', icon: CalendarClock, onRun: onOpenRoutines },
-      { id: 'act-meeting', group: 'Actions', label: 'Join Meeting Grid', sub: 'Google Meet 3×2 view', icon: Video, onRun: onOpenMeeting },
-      { id: 'act-point', group: 'Actions', label: 'Point & Chat', sub: '⌥Space · Screen selection', icon: ScanEye, onRun: onOpenPointChat },
+      { id: 'act-new', group: 'Actions', label: tx('新建 Bot', 'New Bot'), sub: '⌘N', icon: Plus, onRun: onOpenCreateBot },
+      {
+        id: 'act-explore',
+        group: 'Actions',
+        label: tx('探索 Bot', 'Explore Bots'),
+        sub: tx('浏览现成模板市场', 'Marketplace templates'),
+        icon: Compass,
+        onRun: onOpenExplore,
+      },
+      {
+        id: 'act-routines',
+        group: 'Actions',
+        label: tx('打开定时任务', 'Open Routines'),
+        sub: tx('每周排程与触发器', 'Weekly schedule & triggers'),
+        icon: CalendarClock,
+        onRun: onOpenRoutines,
+      },
+      {
+        id: 'act-meeting',
+        group: 'Actions',
+        label: tx('加入会议视图', 'Join Meeting Grid'),
+        sub: tx('Google Meet 3×2 网格', 'Google Meet 3×2 view'),
+        icon: Video,
+        onRun: onOpenMeeting,
+      },
+      {
+        id: 'act-point',
+        group: 'Actions',
+        label: tx('圈选对话', 'Point & Chat'),
+        sub: tx('⌥Space · 屏幕选区注入', '⌥Space · Screen selection'),
+        icon: ScanEye,
+        onRun: onOpenPointChat,
+      },
+      {
+        id: 'act-lang',
+        group: 'Actions',
+        label: tx('切换中英文（简体中文 / English）', 'Switch Language (EN / 中文)'),
+        sub: tx('当前：简体中文', 'Current: English'),
+        icon: Languages,
+        onRun: toggleLocale,
+      },
       {
         id: 'act-theme',
         group: 'Actions',
-        label: resolvedTheme === 'dark' ? 'Switch to Light theme' : 'Switch to Dark theme',
-        sub: 'Appearance',
+        label:
+          resolvedTheme === 'dark'
+            ? tx('切换为浅色主题', 'Switch to Light theme')
+            : tx('切换为暗色主题', 'Switch to Dark theme'),
+        sub: tx('外观', 'Appearance'),
         icon: resolvedTheme === 'dark' ? Sun : Moon,
         onRun: onToggleTheme,
       },
-      { id: 'act-settings', group: 'Actions', label: 'Open Settings', sub: 'Connectors, Rules & Teams', icon: Settings, onRun: onOpenSettings },
+      {
+        id: 'act-settings',
+        group: 'Actions',
+        label: tx('打开设置', 'Open Settings'),
+        sub: tx('连接器、审批规则与团队', 'Connectors, Rules & Teams'),
+        icon: Settings,
+        onRun: onOpenSettings,
+      },
     ];
 
     return [...botItems, ...actionItems];
   }, [
     bots,
     resolvedTheme,
+    locale,
+    toggleLocale,
     onSelectBot,
     onOpenCreateBot,
     onOpenExplore,
@@ -169,7 +219,7 @@ export function CommandPalette({
                   setQuery(e.target.value);
                   setActiveIndex(0);
                 }}
-                placeholder="Search Bots, commands, or actions…"
+                placeholder={tx('搜索 Bot、命令或操作…', 'Search Bots, commands, or actions…')}
                 className="flex-1 bg-transparent outline-none text-[14px] placeholder:text-[color:var(--grok-bot-text-tertiary)]"
                 style={{ color: 'var(--grok-bot-text-primary)' }}
               />
@@ -180,7 +230,7 @@ export function CommandPalette({
             <div className="max-h-[340px] overflow-y-auto grok-scrollbar p-2">
               {filtered.length === 0 ? (
                 <div className="py-10 text-center text-[13px]" style={{ color: 'var(--grok-bot-text-tertiary)' }}>
-                  No results for “{query}”
+                  {tx(`未找到“${query}”的相关结果`, `No results for “${query}”`)}
                 </div>
               ) : (
                 filtered.map((item, idx) => {

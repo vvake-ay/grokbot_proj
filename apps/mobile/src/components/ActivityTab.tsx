@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { BellOff, Check, CheckCheck, Clock, Laptop, RefreshCw, Sparkles, Volume2, X } from 'lucide-react';
-import { useGrokBotStore } from '@grok-bot/core';
+import { useGrokBotStore, useLocale } from '@grok-bot/core';
 import { BotAvatar } from '@grok-bot/design-system';
 
 export interface ActivityTabProps {
@@ -10,19 +10,25 @@ export interface ActivityTabProps {
 
 const APPROVAL_TTL_MS = 30 * 60 * 1000;
 
-function formatCountdown(expiresAt: number, now: number): { label: string; pct: number } {
+function formatCountdown(
+  expiresAt: number,
+  now: number,
+  isZh: boolean,
+): { label: string; pct: number } {
   const remaining = Math.max(0, expiresAt - now);
   const mins = Math.floor(remaining / 60000);
   const secs = Math.floor((remaining % 60000) / 1000);
   const pct = Math.max(0, Math.min(100, (remaining / APPROVAL_TTL_MS) * 100));
-  if (remaining <= 0) return { label: 'Expired', pct: 0 };
+  if (remaining <= 0) return { label: isZh ? '已过期' : 'Expired', pct: 0 };
+  const clock = `${mins}:${String(secs).padStart(2, '0')}`;
   return {
-    label: `${mins}:${String(secs).padStart(2, '0')} left`,
+    label: isZh ? `剩余 ${clock}` : `${clock} left`,
     pct,
   };
 }
 
 export function ActivityTab({ onOpenApproval, onToast }: ActivityTabProps) {
+  const { isZh, tx, localize } = useLocale();
   const bots = useGrokBotStore((s) => s.bots);
   const messagesByBot = useGrokBotStore((s) => s.messagesByBot);
   const notifications = useGrokBotStore((s) => s.notifications);
@@ -91,14 +97,14 @@ export function ActivityTab({ onOpenApproval, onToast }: ActivityTabProps) {
           className="text-[28px] font-[525] leading-[32px] tracking-[-0.015em]"
           style={{ color: 'var(--mobile-phone-text-primary)' }}
         >
-          Activity
+          {tx('动态', 'Activity')}
         </h1>
         {hasUnread && (
           <button
             type="button"
             onClick={() => {
               markAllNotificationsRead();
-              onToast('All caught up');
+              onToast(tx('已全部标记为已读', 'All caught up'));
             }}
             className="press-scale-btn inline-flex h-[30px] items-center gap-1 rounded-full px-3 text-[12px] font-medium"
             style={{
@@ -107,7 +113,7 @@ export function ActivityTab({ onOpenApproval, onToast }: ActivityTabProps) {
             }}
           >
             <CheckCheck size={13} strokeWidth={2} />
-            <span>Mark read</span>
+            <span>{tx('全部已读', 'Mark read')}</span>
           </button>
         )}
       </header>
@@ -131,14 +137,14 @@ export function ActivityTab({ onOpenApproval, onToast }: ActivityTabProps) {
               }}
             />
             <span className="truncate font-medium" style={{ color: 'var(--mobile-phone-text-primary)' }}>
-              MicroVM {inControl ? 'Waiting for you' : 'Online'}
+              MicroVM {inControl ? tx('等待你操作', 'Waiting for you') : tx('在线', 'Online')}
             </span>
             <span className="tabular-nums opacity-70">
-              · {workingCount} running
+              · {tx(`${workingCount} 个运行中`, `${workingCount} running`)}
             </span>
           </span>
           <span className="tabular-nums shrink-0 text-[11.5px]" style={{ color: 'var(--mobile-phone-muted)' }}>
-            Synced {lastSyncedAt}
+            {tx(`已同步 ${localize(lastSyncedAt)}`, `Synced ${lastSyncedAt}`)}
           </span>
         </div>
       </div>
@@ -152,7 +158,7 @@ export function ActivityTab({ onOpenApproval, onToast }: ActivityTabProps) {
               className="text-[12px] font-medium"
               style={{ color: 'var(--mobile-phone-section-label)' }}
             >
-              Pending Approvals
+              {tx('待审批项', 'Pending Approvals')}
             </h2>
             <span
               className="tabular-nums text-[11.5px]"
@@ -170,13 +176,13 @@ export function ActivityTab({ onOpenApproval, onToast }: ActivityTabProps) {
                 color: 'var(--mobile-phone-muted)',
               }}
             >
-              No pending approvals
+              {tx('暂无待审批项', 'No pending approvals')}
             </div>
           ) : (
             <div className="flex flex-col gap-2.5">
               {pendingApprovals.map((item) => {
                 const bot = botsById.get(item.botId);
-                const { label, pct } = formatCountdown(item.expiresAt, now);
+                const { label, pct } = formatCountdown(item.expiresAt, now, isZh);
 
                 return (
                   <div
@@ -221,13 +227,13 @@ export function ActivityTab({ onOpenApproval, onToast }: ActivityTabProps) {
                           className="mt-0.5 truncate text-[14px] font-medium leading-[19px]"
                           style={{ color: 'var(--grok-bot-text-primary)' }}
                         >
-                          {item.title}
+                          {localize(item.title)}
                         </div>
                         <p
                           className="mt-0.5 truncate text-[12.5px]"
                           style={{ color: 'var(--mobile-phone-muted)' }}
                         >
-                          {item.subtitle}
+                          {localize(item.subtitle)}
                         </p>
                       </div>
                     </div>
@@ -258,7 +264,12 @@ export function ActivityTab({ onOpenApproval, onToast }: ActivityTabProps) {
                         type="button"
                         onClick={() => {
                           resolveApproval(item.botId, item.messageId, 'approve', 'once');
-                          onToast(`Approved · ${item.title}`);
+                          onToast(
+                            tx(
+                              `已批准 · ${localize(item.title)}`,
+                              `Approved · ${item.title}`,
+                            ),
+                          );
                         }}
                         className="press-scale-btn inline-flex h-[32px] flex-1 items-center justify-center gap-1.5 rounded-full text-[12.5px] font-medium"
                         style={{
@@ -267,13 +278,18 @@ export function ActivityTab({ onOpenApproval, onToast }: ActivityTabProps) {
                         }}
                       >
                         <Check size={13} strokeWidth={2.4} />
-                        <span>Approve</span>
+                        <span>{tx('批准', 'Approve')}</span>
                       </button>
                       <button
                         type="button"
                         onClick={() => {
                           resolveApproval(item.botId, item.messageId, 'deny', 'deny_once');
-                          onToast(`Denied · ${item.title}`);
+                          onToast(
+                            tx(
+                              `已拒绝 · ${localize(item.title)}`,
+                              `Denied · ${item.title}`,
+                            ),
+                          );
                         }}
                         className="press-scale-btn inline-flex h-[32px] flex-1 items-center justify-center gap-1.5 rounded-full text-[12.5px] font-medium"
                         style={{
@@ -283,7 +299,7 @@ export function ActivityTab({ onOpenApproval, onToast }: ActivityTabProps) {
                         }}
                       >
                         <X size={13} strokeWidth={2.2} />
-                        <span>Deny</span>
+                        <span>{tx('拒绝', 'Deny')}</span>
                       </button>
                     </div>
                   </div>
@@ -299,7 +315,7 @@ export function ActivityTab({ onOpenApproval, onToast }: ActivityTabProps) {
             className="mb-2 px-0.5 text-[12px] font-medium"
             style={{ color: 'var(--mobile-phone-section-label)' }}
           >
-            System &amp; Sync Events
+            {tx('系统与同步事件', 'System & Sync Events')}
           </h2>
 
           <div className="mobile-inset-group overflow-hidden rounded-[16px]">
@@ -348,20 +364,20 @@ export function ActivityTab({ onOpenApproval, onToast }: ActivityTabProps) {
                           className="line-clamp-2 text-[13.5px] font-medium leading-[18px]"
                           style={{ color: 'var(--mobile-phone-text-primary)' }}
                         >
-                          {ev.title}
+                          {localize(ev.title)}
                         </span>
                         <span
                           className="tabular-nums mt-0.5 shrink-0 text-[11px]"
                           style={{ color: 'var(--mobile-phone-muted)' }}
                         >
-                          {ev.timestamp}
+                          {localize(ev.timestamp)}
                         </span>
                       </div>
                       <p
                         className="mt-0.5 text-[12.5px] leading-[17px]"
                         style={{ color: 'var(--grok-bot-text-secondary)' }}
                       >
-                        {ev.body}
+                        {localize(ev.body)}
                       </p>
                       <div className="mt-1.5 flex items-center gap-2">
                         {ev.finishOnDesktop && (
@@ -372,7 +388,7 @@ export function ActivityTab({ onOpenApproval, onToast }: ActivityTabProps) {
                               color: 'var(--grok-bot-text-secondary)',
                             }}
                           >
-                            Finish on desktop
+                            {tx('在桌面端完成', 'Finish on desktop')}
                           </span>
                         )}
                         {bot && (
@@ -383,15 +399,15 @@ export function ActivityTab({ onOpenApproval, onToast }: ActivityTabProps) {
                               toggleMuteBot(bot.id);
                               onToast(
                                 bot.muted
-                                  ? `Notifications on for ${bot.name}`
-                                  : `Muted ${bot.name}`,
+                                  ? tx(`已开启 ${bot.name} 通知`, `Notifications on for ${bot.name}`)
+                                  : tx(`已静音 ${bot.name}`, `Muted ${bot.name}`),
                               );
                             }}
                             className="inline-flex items-center gap-1 text-[11px]"
                             style={{ color: 'var(--mobile-phone-muted)' }}
                           >
                             {bot.muted ? <BellOff size={11} /> : <Volume2 size={11} />}
-                            <span>{bot.muted ? 'Muted' : bot.name}</span>
+                            <span>{bot.muted ? tx('已静音', 'Muted') : bot.name}</span>
                           </button>
                         )}
                       </div>

@@ -13,7 +13,7 @@ import {
   Square,
   X,
 } from 'lucide-react';
-import { useGrokBotStore } from '@grok-bot/core';
+import { useGrokBotStore, useLocale } from '@grok-bot/core';
 import { BotAvatar, GROK_SPRING_POP, GROK_SPRING_SHEET, WaveformBars } from '@grok-bot/design-system';
 import { HomeIndicator } from './StatusBar';
 
@@ -27,16 +27,22 @@ export interface MobileComposerProps {
 }
 
 const QUICK_CHIPS = [
-  'Summarize inbox',
-  'Run routine',
-  'Check calendar',
-  'Show screen',
+  { id: 'summarize', zh: '汇总收件箱', en: 'Summarize inbox' },
+  { id: 'routine', zh: '运行定时任务', en: 'Run routine' },
+  { id: 'calendar', zh: '查看日历', en: 'Check calendar' },
+  { id: 'screen', zh: '查看云电脑', en: 'Show screen' },
 ] as const;
 
-const VOICE_SAMPLES = [
+const VOICE_SAMPLES_EN = [
   'Send the top 5 accounts a follow-up summary and pause the rest.',
   'Summarize unread threads from Launch Bot before 5 PM.',
   'Check my calendar for a 15-minute slot tomorrow morning.',
+];
+
+const VOICE_SAMPLES_ZH = [
+  '给前 5 位重点客户发送跟进摘要，其余先暂停。',
+  '在下午 5 点前汇总 Launch Bot 的未读消息。',
+  '帮我查看明天上午是否有 15 分钟的空闲日程。',
 ];
 
 export function MobileComposer({
@@ -47,6 +53,7 @@ export function MobileComposer({
   onOpenCloud,
   onToast,
 }: MobileComposerProps) {
+  const { isZh, tx, localize } = useLocale();
   const bots = useGrokBotStore((s) => s.bots);
   const [text, setText] = useState('');
   const [focused, setFocused] = useState(false);
@@ -85,13 +92,14 @@ export function MobileComposer({
   useEffect(() => {
     if (!recording) return;
     const timer = window.setTimeout(() => {
-      const sample = VOICE_SAMPLES[Math.floor(Math.random() * VOICE_SAMPLES.length)] ?? VOICE_SAMPLES[0];
+      const pool = isZh ? VOICE_SAMPLES_ZH : VOICE_SAMPLES_EN;
+      const sample = pool[Math.floor(Math.random() * pool.length)] ?? pool[0];
       setText(sample);
       setRecording(false);
-      onToast('Voice transcribed');
+      onToast(tx('语音已转写', 'Voice transcribed'));
     }, 2400);
     return () => window.clearTimeout(timer);
-  }, [recording, onToast]);
+  }, [recording, onToast, isZh]);
 
   const handleSubmit = () => {
     const trimmed = text.trim();
@@ -111,11 +119,11 @@ export function MobileComposer({
   };
 
   const handleQuickChip = (chip: (typeof QUICK_CHIPS)[number]) => {
-    if (chip === 'Show screen') {
+    if (chip.id === 'screen') {
       onOpenCloud();
       return;
     }
-    onSend(chip, []);
+    onSend(tx(chip.zh, chip.en), []);
   };
 
   return (
@@ -158,7 +166,7 @@ export function MobileComposer({
                     className="ml-auto truncate text-[11px]"
                     style={{ color: 'var(--grok-bot-text-tertiary)' }}
                   >
-                    {b.role}
+                    {localize(b.role)}
                   </span>
                 </button>
               ))}
@@ -178,14 +186,14 @@ export function MobileComposer({
             >
               {QUICK_CHIPS.map((chip) => (
                 <button
-                  key={chip}
+                  key={chip.id}
                   type="button"
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => handleQuickChip(chip)}
                   className="ios-glass press-scale-btn h-[30px] shrink-0 rounded-full px-3 text-[12px] font-medium"
                   style={{ color: 'var(--mobile-phone-text-primary)' }}
                 >
-                  {chip}
+                  {tx(chip.zh, chip.en)}
                 </button>
               ))}
             </motion.div>
@@ -196,7 +204,7 @@ export function MobileComposer({
         <div className="flex items-end gap-2 px-3 pb-1">
           <button
             type="button"
-            aria-label="Add attachment or action"
+            aria-label={tx('添加附件或快捷操作', 'Add attachment or action')}
             onClick={() => setSheetOpen(true)}
             className="ios-glass press-scale-btn flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full"
             style={{ color: 'var(--mobile-phone-text-primary)' }}
@@ -219,7 +227,7 @@ export function MobileComposer({
                   className="truncate text-[13.5px]"
                   style={{ color: 'var(--mobile-phone-text-soft)' }}
                 >
-                  Listening…
+                  {tx('正在聆听…', 'Listening…')}
                 </span>
               </div>
             ) : (
@@ -236,7 +244,7 @@ export function MobileComposer({
                     handleSubmit();
                   }
                 }}
-                placeholder={`Message ${shortBotName} ...`}
+                placeholder={tx(`给 ${shortBotName} 发消息...`, `Message ${shortBotName} ...`)}
                 className="max-h-[108px] min-h-[30px] min-w-0 flex-1 resize-none bg-transparent py-[5px] text-[14.5px] leading-[20px] outline-none placeholder:text-[var(--mobile-phone-placeholder)]"
                 style={{ color: 'var(--mobile-phone-text-primary)' }}
               />
@@ -249,7 +257,7 @@ export function MobileComposer({
                   <motion.button
                     key="stop"
                     type="button"
-                    aria-label="Stop recording"
+                    aria-label={tx('停止录音', 'Stop recording')}
                     initial={{ scale: 0.6, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
                     exit={{ scale: 0.6, opacity: 0 }}
@@ -267,7 +275,7 @@ export function MobileComposer({
                   <motion.button
                     key="send"
                     type="button"
-                    aria-label="Send message"
+                    aria-label={tx('发送消息', 'Send message')}
                     initial={{ scale: 0.6, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
                     exit={{ scale: 0.6, opacity: 0 }}
@@ -285,7 +293,7 @@ export function MobileComposer({
                   <motion.button
                     key="mic"
                     type="button"
-                    aria-label="Voice input"
+                    aria-label={tx('语音输入', 'Voice input')}
                     initial={{ scale: 0.6, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
                     exit={{ scale: 0.6, opacity: 0 }}
@@ -324,7 +332,7 @@ export function MobileComposer({
             <motion.div
               role="dialog"
               aria-modal="true"
-              aria-label="Attachments and quick actions"
+              aria-label={tx('附件与快捷操作', 'Attachments and quick actions')}
               initial={{ y: '100%' }}
               animate={{ y: 0 }}
               exit={{ y: '100%' }}
@@ -347,11 +355,11 @@ export function MobileComposer({
                   className="text-[15px] font-semibold"
                   style={{ color: 'var(--grok-bot-text-primary)' }}
                 >
-                  Add to message
+                  {tx('添加到消息', 'Add to message')}
                 </span>
                 <button
                   type="button"
-                  aria-label="Close"
+                  aria-label={tx('关闭', 'Close')}
                   onClick={() => setSheetOpen(false)}
                   className="press-scale-btn flex h-[28px] w-[28px] items-center justify-center rounded-full"
                   style={{
@@ -366,30 +374,32 @@ export function MobileComposer({
               <div className="grid grid-cols-3 gap-2.5">
                 {[
                   {
-                    label: 'Camera',
+                    label: tx('拍照', 'Camera'),
                     Icon: Camera,
-                    onClick: () => onToast('Camera snapshot attached'),
+                    onClick: () => onToast(tx('已附加拍摄照片', 'Camera snapshot attached')),
                   },
                   {
-                    label: 'Photos',
+                    label: tx('相册', 'Photos'),
                     Icon: ImageIcon,
-                    onClick: () => onToast('Selected 1 photo'),
+                    onClick: () => onToast(tx('已选择 1 张照片', 'Selected 1 photo')),
                   },
                   {
-                    label: 'Files',
+                    label: tx('文件', 'Files'),
                     Icon: FileText,
-                    onClick: () => onToast('Attached brief.pdf'),
+                    onClick: () => onToast(tx('已附加 brief.pdf', 'Attached brief.pdf')),
                   },
                   {
-                    label: 'Clipboard',
+                    label: tx('剪贴板', 'Clipboard'),
                     Icon: Clipboard,
                     onClick: () => {
-                      setText((prev) => `${prev}${prev ? ' ' : ''}Pendel Arc 40h spec sheet`);
-                      onToast('Pasted from clipboard');
+                      setText((prev) =>
+                        `${prev}${prev ? ' ' : ''}${tx('Pendel Arc 40 小时规格表', 'Pendel Arc 40h spec sheet')}`,
+                      );
+                      onToast(tx('已从剪贴板粘贴', 'Pasted from clipboard'));
                     },
                   },
                   {
-                    label: '@Bot',
+                    label: tx('@助手', '@Bot'),
                     Icon: AtSign,
                     onClick: () => {
                       setText((prev) => `${prev}@`);
@@ -397,7 +407,7 @@ export function MobileComposer({
                     },
                   },
                   {
-                    label: 'Approval',
+                    label: tx('审批测试', 'Approval'),
                     Icon: ShieldAlert,
                     onClick: () => onTriggerApproval(),
                   },

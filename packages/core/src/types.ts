@@ -2,6 +2,8 @@ export type ThemePreference = 'light' | 'dark' | 'system';
 
 export type ResolvedTheme = 'light' | 'dark';
 
+export type Locale = 'zh-CN' | 'en';
+
 export type BotShapeId =
   | 'launch'
   | 'data'
@@ -373,6 +375,7 @@ export interface CreateBotInput {
 
 export interface WorkspaceSnapshot {
   version: number;
+  locale: Locale;
   themePreference: ThemePreference;
   activeDesktopBotId: string;
   activeMobileBotId: string;
@@ -401,6 +404,8 @@ export interface GrokBotState extends WorkspaceSnapshot {
 }
 
 export interface GrokBotActions {
+  setLocale: (locale: Locale) => void;
+  toggleLocale: () => void;
   setThemePreference: (pref: ThemePreference) => void;
   setResolvedTheme: (theme: ResolvedTheme) => void;
   setActiveDesktopBot: (botId: string) => void;

@@ -14,7 +14,7 @@ import {
   Video,
 } from 'lucide-react';
 import { BotAvatar, CircleIconButton } from '@grok-bot/design-system';
-import type { Bot, ResolvedTheme } from '@grok-bot/core';
+import { useLocale, type Bot, type ResolvedTheme } from '@grok-bot/core';
 
 export interface SidebarProps {
   width: number;
@@ -53,14 +53,15 @@ export function Sidebar({
   onToggleTheme,
   onOpenSettings,
 }: SidebarProps) {
+  const { isZh, toggleLocale, tx, localize } = useLocale();
   const pinnedBots = bots.filter((b) => b.pinned);
   const regularBots = bots.filter((b) => !b.pinned);
 
   const navItems = [
-    { id: 'explore', label: 'Explore Bots', icon: Compass, onClick: onOpenExplore },
-    { id: 'routines', label: 'Routines', icon: CalendarClock, onClick: onOpenRoutines },
-    { id: 'meetings', label: 'Meetings', icon: Video, onClick: onOpenMeeting },
-    { id: 'point', label: 'Point & Chat', icon: ScanEye, onClick: onOpenPointChat },
+    { id: 'explore', label: tx('探索 Bot', 'Explore Bots'), icon: Compass, onClick: onOpenExplore },
+    { id: 'routines', label: tx('定时任务', 'Routines'), icon: CalendarClock, onClick: onOpenRoutines },
+    { id: 'meetings', label: tx('会议', 'Meetings'), icon: Video, onClick: onOpenMeeting },
+    { id: 'point', label: tx('圈选对话', 'Point & Chat'), icon: ScanEye, onClick: onOpenPointChat },
   ];
 
   return (
@@ -75,7 +76,7 @@ export function Sidebar({
       <div className="flex items-center justify-between px-4 pt-3 pb-2.5 shrink-0" style={{ minHeight: 56 }}>
         <div className="flex items-center gap-2">
           {showTrafficLights ? (
-            <div className="flex items-center gap-2" aria-label="窗口控制">
+            <div className="flex items-center gap-2" aria-label={tx('窗口控制', 'Window controls')}>
               <span
                 className="w-3 h-3 rounded-full"
                 style={{ backgroundColor: '#FF5F57', boxShadow: 'inset 0 0 0 0.5px rgba(0,0,0,0.12)' }}
@@ -104,8 +105,8 @@ export function Sidebar({
             size={36}
             variant="elevated"
             onClick={onOpenSearch}
-            title="搜索与命令 (⌘K)"
-            aria-label="搜索与命令"
+            title={tx('搜索与命令 (⌘K)', 'Search & commands (⌘K)')}
+            aria-label={tx('搜索与命令', 'Search & commands')}
           >
             <Search className="w-4 h-4" strokeWidth={1.75} />
           </CircleIconButton>
@@ -113,8 +114,8 @@ export function Sidebar({
             size={36}
             variant="elevated"
             onClick={onOpenCreateBot}
-            title="新建 Bot (⌘N)"
-            aria-label="新建 Bot"
+            title={tx('新建 Bot (⌘N)', 'New Bot (⌘N)')}
+            aria-label={tx('新建 Bot', 'New Bot')}
           >
             <Plus className="w-[18px] h-[18px]" strokeWidth={1.75} />
           </CircleIconButton>
@@ -242,7 +243,7 @@ export function Sidebar({
                     className="truncate text-[12px] leading-[16px]"
                     style={{ color: 'var(--grok-bot-sidebar-text-secondary)' }}
                   >
-                    {isWorking && bot.workingLabel ? `${bot.workingLabel}…` : bot.lastPreview}
+                    {isWorking && bot.workingLabel ? `${localize(bot.workingLabel)}…` : localize(bot.lastPreview)}
                   </p>
                 </div>
 
@@ -256,8 +257,8 @@ export function Sidebar({
                     onClick={() => onTogglePin(bot.id)}
                     className="p-1 rounded-md transition-colors hover:bg-black/5 dark:hover:bg-white/10"
                     style={{ color: 'var(--grok-bot-sidebar-text-secondary)' }}
-                    title={bot.pinned ? '取消置顶' : '置顶'}
-                    aria-label={bot.pinned ? '取消置顶' : '置顶'}
+                    title={bot.pinned ? tx('取消置顶', 'Unpin') : tx('置顶', 'Pin')}
+                    aria-label={bot.pinned ? tx('取消置顶', 'Unpin') : tx('置顶', 'Pin')}
                   >
                     {bot.pinned ? <PinOff className="w-3.5 h-3.5" /> : <Pin className="w-3.5 h-3.5" />}
                   </button>
@@ -266,8 +267,8 @@ export function Sidebar({
                     onClick={() => onToggleMute(bot.id)}
                     className="p-1 rounded-md transition-colors hover:bg-black/5 dark:hover:bg-white/10"
                     style={{ color: 'var(--grok-bot-sidebar-text-secondary)' }}
-                    title={bot.muted ? '取消静音' : '静音'}
-                    aria-label={bot.muted ? '取消静音' : '静音'}
+                    title={bot.muted ? tx('取消静音', 'Unmute') : tx('静音', 'Mute')}
+                    aria-label={bot.muted ? tx('取消静音', 'Unmute') : tx('静音', 'Mute')}
                   >
                     {bot.muted ? <Bell className="w-3.5 h-3.5" /> : <BellOff className="w-3.5 h-3.5" />}
                   </button>
@@ -348,11 +349,33 @@ export function Sidebar({
         <div className="flex items-center gap-0.5 shrink-0">
           <button
             type="button"
+            onClick={toggleLocale}
+            className="h-7 min-w-[28px] px-1.5 rounded-lg flex items-center justify-center text-[11px] font-semibold tracking-tight transition-colors cursor-pointer"
+            style={{ color: 'var(--grok-bot-sidebar-text-secondary)' }}
+            title={tx('切换为 English', 'Switch to 中文')}
+            aria-label={tx('切换语言', 'Switch language')}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.backgroundColor = 'var(--grok-bot-sidebar-hover)';
+              e.currentTarget.style.color = 'var(--grok-bot-sidebar-text-primary)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = 'transparent';
+              e.currentTarget.style.color = 'var(--grok-bot-sidebar-text-secondary)';
+            }}
+          >
+            {isZh ? '中' : 'EN'}
+          </button>
+          <button
+            type="button"
             onClick={onToggleTheme}
             className="w-7 h-7 rounded-lg flex items-center justify-center transition-colors cursor-pointer"
             style={{ color: 'var(--grok-bot-sidebar-text-secondary)' }}
-            title={resolvedTheme === 'dark' ? '切换浅色模式' : '切换暗色模式'}
-            aria-label="切换明暗主题"
+            title={
+              resolvedTheme === 'dark'
+                ? tx('切换浅色模式', 'Switch to Light mode')
+                : tx('切换暗色模式', 'Switch to Dark mode')
+            }
+            aria-label={tx('切换明暗主题', 'Toggle theme')}
             onMouseEnter={(e) => {
               e.currentTarget.style.backgroundColor = 'var(--grok-bot-sidebar-hover)';
               e.currentTarget.style.color = 'var(--grok-bot-sidebar-text-primary)';
@@ -373,8 +396,8 @@ export function Sidebar({
             onClick={onOpenSettings}
             className="w-7 h-7 rounded-lg flex items-center justify-center transition-colors cursor-pointer"
             style={{ color: 'var(--grok-bot-sidebar-text-secondary)' }}
-            title="设置"
-            aria-label="设置"
+            title={tx('设置', 'Settings')}
+            aria-label={tx('设置', 'Settings')}
             onMouseEnter={(e) => {
               e.currentTarget.style.backgroundColor = 'var(--grok-bot-sidebar-hover)';
               e.currentTarget.style.color = 'var(--grok-bot-sidebar-text-primary)';

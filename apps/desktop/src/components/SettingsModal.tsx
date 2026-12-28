@@ -17,14 +17,19 @@ import {
   PillButton,
   ToggleSwitch,
 } from '@grok-bot/design-system';
-import type {
-  AppConnector,
-  ApprovalRule,
-  ApprovalRulePolicy,
-  Bot,
-  ThemePreference,
+import {
+  useLocale,
+  type AppConnector,
+  type ApprovalRule,
+  type ApprovalRulePolicy,
+  type Bot,
+  type ThemePreference,
 } from '@grok-bot/core';
-import { DESKTOP_SHORTCUTS } from '../utils/format';
+import {
+  formatRulePolicy,
+  formatSkillSource,
+  getDesktopShortcuts,
+} from '../utils/format';
 
 export type SettingsSection =
   | 'appearance'
@@ -53,14 +58,19 @@ export interface SettingsModalProps {
   onToast: (text: string) => void;
 }
 
-const NAV_ITEMS: { id: SettingsSection; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { id: 'appearance', label: 'Appearance', icon: Palette },
-  { id: 'connectors', label: 'Connectors', icon: Plug },
-  { id: 'memory', label: 'Memory', icon: Brain },
-  { id: 'skills', label: 'Skills', icon: Sparkles },
-  { id: 'auto_review', label: 'Auto Review', icon: ShieldCheck },
-  { id: 'teams', label: 'Teams', icon: Users },
-  { id: 'shortcuts', label: 'Shortcuts', icon: Keyboard },
+const NAV_ITEMS: {
+  id: SettingsSection;
+  labelZh: string;
+  labelEn: string;
+  icon: React.ComponentType<{ className?: string }>;
+}[] = [
+  { id: 'appearance', labelZh: '外观', labelEn: 'Appearance', icon: Palette },
+  { id: 'connectors', labelZh: '连接器', labelEn: 'Connectors', icon: Plug },
+  { id: 'memory', labelZh: '记忆', labelEn: 'Memory', icon: Brain },
+  { id: 'skills', labelZh: '技能', labelEn: 'Skills', icon: Sparkles },
+  { id: 'auto_review', labelZh: '自动复核', labelEn: 'Auto Review', icon: ShieldCheck },
+  { id: 'teams', labelZh: '团队', labelEn: 'Teams', icon: Users },
+  { id: 'shortcuts', labelZh: '快捷键', labelEn: 'Shortcuts', icon: Keyboard },
 ];
 
 export function SettingsModal({
@@ -80,6 +90,7 @@ export function SettingsModal({
   onRemoveRule,
   onToast,
 }: SettingsModalProps) {
+  const { locale, setLocale, tx, localize } = useLocale();
   const [section, setSection] = useState<SettingsSection>(initialSection);
   const [newPattern, setNewPattern] = useState('');
   const [newPolicy, setNewPolicy] = useState<ApprovalRulePolicy>('always_ask');
@@ -100,12 +111,14 @@ export function SettingsModal({
       policy: newPolicy,
     });
     setNewPattern('');
-    onToast('已添加审批规则');
+    onToast(tx('已添加审批规则', 'Approval rule added'));
   };
 
   const allSkills = bots.flatMap((b) =>
     b.skills.map((s) => ({ ...s, botName: b.name }))
   );
+  const shortcuts = getDesktopShortcuts(locale);
+  const activeNavItem = NAV_ITEMS.find((i) => i.id === section);
 
   return (
     <AnimatePresence>
@@ -139,7 +152,7 @@ export function SettingsModal({
               }}
             >
               <div className="px-2.5 pt-2 pb-3 text-[13px] font-semibold" style={{ color: 'var(--grok-bot-text-primary)' }}>
-                Settings
+                {tx('设置', 'Settings')}
               </div>
               {NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
@@ -156,7 +169,7 @@ export function SettingsModal({
                     }}
                   >
                     <Icon className="w-3.5 h-3.5 shrink-0 opacity-75" />
-                    <span>{item.label}</span>
+                    <span>{tx(item.labelZh, item.labelEn)}</span>
                   </button>
                 );
               })}
@@ -169,14 +182,14 @@ export function SettingsModal({
                 style={{ borderBottom: '0.5px solid var(--grok-bot-border-default)' }}
               >
                 <h3 className="text-[15px] font-semibold" style={{ color: 'var(--grok-bot-text-primary)' }}>
-                  {NAV_ITEMS.find((i) => i.id === section)?.label}
+                  {activeNavItem ? tx(activeNavItem.labelZh, activeNavItem.labelEn) : ''}
                 </h3>
                 <button
                   type="button"
                   onClick={onClose}
                   className="w-7 h-7 rounded-full flex items-center justify-center cursor-pointer"
                   style={{ color: 'var(--grok-bot-text-secondary)' }}
-                  aria-label="关闭设置"
+                  aria-label={tx('关闭设置', 'Close settings')}
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -185,38 +198,80 @@ export function SettingsModal({
               <div className="flex-1 overflow-y-auto grok-scrollbar p-6">
                 {/* Appearance */}
                 {section === 'appearance' && (
-                  <div className="flex flex-col gap-4">
-                    <div className="text-[12.5px]" style={{ color: 'var(--grok-bot-text-secondary)' }}>
-                      Theme preference
+                  <div className="flex flex-col gap-6">
+                    <div className="flex flex-col gap-2.5">
+                      <div className="text-[12.5px] font-medium" style={{ color: 'var(--grok-bot-text-secondary)' }}>
+                        {tx('主题偏好', 'Theme preference')}
+                      </div>
+                      <div className="grid grid-cols-3 gap-2.5">
+                        {(['light', 'dark', 'system'] as const).map((pref) => (
+                          <button
+                            key={pref}
+                            type="button"
+                            onClick={() => onSetThemePreference(pref)}
+                            className="rounded-2xl p-4 text-left transition-all cursor-pointer"
+                            style={{
+                              backgroundColor:
+                                themePreference === pref ? 'var(--grok-bot-bg-active)' : 'var(--grok-bot-bg-card)',
+                              border:
+                                themePreference === pref
+                                  ? '1px solid var(--grok-bot-text-primary)'
+                                  : '0.5px solid var(--grok-bot-border-default)',
+                            }}
+                          >
+                            <div className="text-[13.5px] font-semibold" style={{ color: 'var(--grok-bot-text-primary)' }}>
+                              {pref === 'light'
+                                ? tx('浅色', 'Light')
+                                : pref === 'dark'
+                                ? tx('暗色', 'Dark')
+                                : tx('跟随系统', 'System')}
+                            </div>
+                            <div className="text-[11.5px] mt-0.5" style={{ color: 'var(--grok-bot-text-tertiary)' }}>
+                              {pref === 'light'
+                                ? tx('暖雪花石膏白', 'Warm alabaster')
+                                : pref === 'dark'
+                                ? tx('Cursor 暗黑', 'Cursor dark')
+                                : tx('匹配系统设置', 'Match OS')}
+                            </div>
+                          </button>
+                        ))}
+                      </div>
                     </div>
-                    <div className="grid grid-cols-3 gap-2.5">
-                      {(['light', 'dark', 'system'] as const).map((pref) => (
-                        <button
-                          key={pref}
-                          type="button"
-                          onClick={() => onSetThemePreference(pref)}
-                          className="rounded-2xl p-4 text-left transition-all cursor-pointer"
-                          style={{
-                            backgroundColor:
-                              themePreference === pref ? 'var(--grok-bot-bg-active)' : 'var(--grok-bot-bg-card)',
-                            border:
-                              themePreference === pref
-                                ? '1px solid var(--grok-bot-text-primary)'
-                                : '0.5px solid var(--grok-bot-border-default)',
-                          }}
-                        >
-                          <div className="text-[13.5px] font-semibold capitalize" style={{ color: 'var(--grok-bot-text-primary)' }}>
-                            {pref}
-                          </div>
-                          <div className="text-[11.5px] mt-0.5" style={{ color: 'var(--grok-bot-text-tertiary)' }}>
-                            {pref === 'light'
-                              ? 'Warm alabaster'
-                              : pref === 'dark'
-                              ? 'Cursor dark'
-                              : 'Match OS'}
-                          </div>
-                        </button>
-                      ))}
+
+                    <div className="flex flex-col gap-2.5">
+                      <div className="text-[12.5px] font-medium" style={{ color: 'var(--grok-bot-text-secondary)' }}>
+                        {tx('语言', 'Language')}
+                      </div>
+                      <div className="grid grid-cols-2 gap-2.5">
+                        {(
+                          [
+                            { id: 'zh-CN', label: '简体中文', sub: 'Chinese (Simplified)' },
+                            { id: 'en', label: 'English', sub: '英文界面' },
+                          ] as const
+                        ).map((opt) => (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => setLocale(opt.id)}
+                            className="rounded-2xl p-4 text-left transition-all cursor-pointer"
+                            style={{
+                              backgroundColor:
+                                locale === opt.id ? 'var(--grok-bot-bg-active)' : 'var(--grok-bot-bg-card)',
+                              border:
+                                locale === opt.id
+                                  ? '1px solid var(--grok-bot-text-primary)'
+                                  : '0.5px solid var(--grok-bot-border-default)',
+                            }}
+                          >
+                            <div className="text-[13.5px] font-semibold" style={{ color: 'var(--grok-bot-text-primary)' }}>
+                              {opt.label}
+                            </div>
+                            <div className="text-[11.5px] mt-0.5" style={{ color: 'var(--grok-bot-text-tertiary)' }}>
+                              {opt.sub}
+                            </div>
+                          </button>
+                        ))}
+                      </div>
                     </div>
                   </div>
                 )}
@@ -238,14 +293,18 @@ export function SettingsModal({
                             {conn.name}
                           </div>
                           <div className="text-[12px] truncate" style={{ color: 'var(--grok-bot-text-tertiary)' }}>
-                            {conn.connected ? conn.accountLabel ?? conn.category : `Not connected · ${conn.category}`}
+                            {conn.connected
+                              ? conn.accountLabel
+                                ? localize(conn.accountLabel)
+                                : localize(conn.category)
+                              : tx(`未连接 · ${localize(conn.category)}`, `Not connected · ${conn.category}`)}
                           </div>
                         </div>
                         <ToggleSwitch
                           size="sm"
                           checked={conn.connected}
                           onChange={() => onToggleConnector(conn.id)}
-                          aria-label={`切换 ${conn.name}`}
+                          aria-label={tx(`切换 ${conn.name}`, `Toggle ${conn.name}`)}
                         />
                       </div>
                     ))}
@@ -268,7 +327,7 @@ export function SettingsModal({
                                 className="flex items-start justify-between gap-2 rounded-xl px-3 py-2 text-[12.5px]"
                                 style={{ backgroundColor: 'var(--grok-bot-bg-card)' }}
                               >
-                                <span style={{ color: 'var(--grok-bot-text-primary)' }}>{note}</span>
+                                <span style={{ color: 'var(--grok-bot-text-primary)' }}>{localize(note)}</span>
                                 <button
                                   type="button"
                                   onClick={() => onClearMemory(b.id, idx)}
@@ -297,14 +356,14 @@ export function SettingsModal({
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-[13px] font-semibold" style={{ color: 'var(--grok-bot-text-primary)' }}>
-                            {sk.title}
+                            {localize(sk.title)}
                           </span>
                           <span className="text-[11px] font-mono" style={{ color: 'var(--grok-bot-text-tertiary)' }}>
-                            {sk.botName} · {sk.source}
+                            {sk.botName} · {formatSkillSource(sk.source, locale)}
                           </span>
                         </div>
                         <p className="text-[12px] mt-1" style={{ color: 'var(--grok-bot-text-secondary)' }}>
-                          {sk.description}
+                          {localize(sk.description)}
                         </p>
                       </div>
                     ))}
@@ -320,17 +379,20 @@ export function SettingsModal({
                     >
                       <div>
                         <div className="text-[13.5px] font-semibold" style={{ color: 'var(--grok-bot-text-primary)' }}>
-                          Auto Review
+                          {tx('自动复核', 'Auto Review')}
                         </div>
                         <div className="text-[12px]" style={{ color: 'var(--grok-bot-text-secondary)' }}>
-                          Pause high-risk sends, spend, and shell deletes for approval.
+                          {tx(
+                            '在高风险外发、支出与 Shell 删除操作前暂停等待人工审批。',
+                            'Pause high-risk sends, spend, and shell deletes for approval.'
+                          )}
                         </div>
                       </div>
                       <ToggleSwitch
                         size="sm"
                         checked={autoReviewEnabled}
                         onChange={onToggleAutoReview}
-                        aria-label="切换 Auto Review"
+                        aria-label={tx('切换自动复核', 'Toggle Auto Review')}
                       />
                     </div>
 
@@ -339,7 +401,7 @@ export function SettingsModal({
                         type="text"
                         value={newPattern}
                         onChange={(e) => setNewPattern(e.target.value)}
-                        placeholder="Add custom rule (e.g. Deploy to staging)"
+                        placeholder={tx('添加自定义规则（如 部署到预发环境）', 'Add custom rule (e.g. Deploy to staging)')}
                         className="flex-1 rounded-xl px-3 py-2 text-[12.5px] outline-none"
                         style={{
                           backgroundColor: 'var(--grok-bot-bg-card)',
@@ -357,12 +419,12 @@ export function SettingsModal({
                           color: 'var(--grok-bot-text-primary)',
                         }}
                       >
-                        <option value="always_allow">Always allow</option>
-                        <option value="always_ask">Always ask</option>
-                        <option value="never">Never</option>
+                        <option value="always_allow">{tx('始终允许', 'Always allow')}</option>
+                        <option value="always_ask">{tx('始终询问', 'Always ask')}</option>
+                        <option value="never">{tx('永不允许', 'Never')}</option>
                       </select>
                       <PillButton type="submit" size="sm" variant="primary">
-                        Add
+                        {tx('添加', 'Add')}
                       </PillButton>
                     </form>
 
@@ -375,10 +437,10 @@ export function SettingsModal({
                         >
                           <div className="min-w-0">
                             <div className="text-[13px] font-medium truncate" style={{ color: 'var(--grok-bot-text-primary)' }}>
-                              {rule.pattern}
+                              {localize(rule.pattern)}
                             </div>
                             <div className="text-[11.5px]" style={{ color: 'var(--grok-bot-text-tertiary)' }}>
-                              {rule.scope} · {rule.policy.replace('_', ' ')}
+                              {localize(rule.scope)} · {formatRulePolicy(rule.policy, locale)}
                             </div>
                           </div>
                           <button
@@ -399,10 +461,10 @@ export function SettingsModal({
                 {section === 'teams' && (
                   <div className="flex flex-col gap-2">
                     {[
-                      { name: 'Armand Segall', email: 'armand@pendel.co', role: 'Owner' },
-                      { name: 'Benji Park', email: 'benji@pendel.co', role: 'Manager' },
-                      { name: 'Lena Ortiz', email: 'lena@pendel.co', role: 'Collaborator' },
-                      { name: 'Sam Rivera', email: 'sam@pendel.co', role: 'Collaborator' },
+                      { name: 'Armand Segall', email: 'armand@pendel.co', role: tx('所有者', 'Owner') },
+                      { name: 'Benji Park', email: 'benji@pendel.co', role: tx('管理员', 'Manager') },
+                      { name: 'Lena Ortiz', email: 'lena@pendel.co', role: tx('协作者', 'Collaborator') },
+                      { name: 'Sam Rivera', email: 'sam@pendel.co', role: tx('协作者', 'Collaborator') },
                     ].map((member) => (
                       <div
                         key={member.email}
@@ -434,7 +496,7 @@ export function SettingsModal({
                 {/* Shortcuts */}
                 {section === 'shortcuts' && (
                   <div className="flex flex-col gap-2">
-                    {DESKTOP_SHORTCUTS.map((sc) => (
+                    {shortcuts.map((sc) => (
                       <div
                         key={sc.desc}
                         className="flex items-center justify-between rounded-xl px-4 py-2.5"

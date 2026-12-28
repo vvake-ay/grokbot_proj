@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Check, Circle, ScanEye, SmilePlus } from 'lucide-react';
 import { BotAvatar, ReactionPill } from '@grok-bot/design-system';
-import type { ApprovalRuleChoice, Bot, Message } from '@grok-bot/core';
+import { useLocale, type ApprovalRuleChoice, type Bot, type Message } from '@grok-bot/core';
 import { ApprovalCard } from './ApprovalCard';
 import { QUICK_EMOJIS, renderTextWithMentions } from '../utils/format';
 
@@ -22,6 +22,7 @@ export function MessageBubble({
   onToggleReaction,
   onSelectChoice,
 }: MessageBubbleProps) {
+  const { tx, localize } = useLocale();
   const [hovered, setHovered] = useState(false);
 
   const isUser = message.kind === 'user';
@@ -43,7 +44,7 @@ export function MessageBubble({
           type="button"
           onClick={() => onToggleReaction(emoji)}
           className="w-6 h-6 rounded-full flex items-center justify-center text-[13px] transition-transform hover:scale-115 cursor-pointer"
-          aria-label={`添加反应 ${emoji}`}
+          aria-label={tx(`添加反应 ${emoji}`, `Add reaction ${emoji}`)}
         >
           {emoji}
         </button>
@@ -59,7 +60,7 @@ export function MessageBubble({
           className="text-center text-[11.5px] font-medium my-4 select-none"
           style={{ color: 'var(--grok-bot-text-tertiary)' }}
         >
-          {message.groupDivider}
+          {localize(message.groupDivider)}
         </div>
       )}
 
@@ -73,7 +74,7 @@ export function MessageBubble({
               backgroundColor: 'var(--grok-bot-bg-card)',
             }}
           >
-            {message.text}
+            {message.text ? localize(message.text) : null}
           </span>
         </div>
       )}
@@ -94,7 +95,7 @@ export function MessageBubble({
                 color: 'var(--grok-bot-bubble-user-ink)',
               }}
             >
-              {message.text}
+              {message.text ? localize(message.text) : null}
             </div>
           </div>
           {showReactions && (
@@ -128,7 +129,7 @@ export function MessageBubble({
                 color: 'var(--grok-bot-text-primary)',
               }}
             >
-              {message.text ? renderTextWithMentions(message.text) : null}
+              {message.text ? renderTextWithMentions(localize(message.text)) : null}
             </div>
             {reactionBar}
           </div>
@@ -161,15 +162,15 @@ export function MessageBubble({
           >
             <div className="flex items-center gap-1.5 text-[11.5px] font-medium mb-1.5" style={{ color: 'var(--grok-bot-text-accent)' }}>
               <ScanEye className="w-3.5 h-3.5 shrink-0" />
-              <span>{message.screenContext.sourceApp}</span>
-              <span style={{ color: 'var(--grok-bot-text-tertiary)' }}>· {message.screenContext.regionLabel}</span>
+              <span>{localize(message.screenContext.sourceApp)}</span>
+              <span style={{ color: 'var(--grok-bot-text-tertiary)' }}>· {localize(message.screenContext.regionLabel)}</span>
             </div>
             <p className="text-[12.5px] leading-relaxed font-mono" style={{ color: 'var(--grok-bot-text-secondary)' }}>
-              “{message.screenContext.excerpt}”
+              “{localize(message.screenContext.excerpt)}”
             </p>
             {message.text && (
               <p className="mt-2 pt-2 text-[13.5px]" style={{ borderTop: '0.5px solid var(--grok-bot-border-default)', color: 'var(--grok-bot-text-primary)' }}>
-                {message.text}
+                {localize(message.text)}
               </p>
             )}
           </div>
@@ -188,7 +189,7 @@ export function MessageBubble({
           >
             {message.text && (
               <div className="text-[13.5px] mb-1.5" style={{ color: 'var(--grok-bot-text-secondary)' }}>
-                {renderTextWithMentions(message.text)}
+                {renderTextWithMentions(localize(message.text))}
               </div>
             )}
             <div className="flex flex-col gap-1">
@@ -207,11 +208,11 @@ export function MessageBubble({
                     strokeWidth={2.5}
                   />
                   <span>
-                    <strong className="font-semibold">{item.label}</strong>
+                    <strong className="font-semibold">{localize(item.label)}</strong>
                     <span className="mx-1.5" style={{ color: 'var(--grok-bot-text-tertiary)' }}>
                       →
                     </span>
-                    <span style={{ color: 'var(--grok-bot-text-secondary)' }}>{item.detail}</span>
+                    <span style={{ color: 'var(--grok-bot-text-secondary)' }}>{localize(item.detail)}</span>
                   </span>
                 </div>
               ))}
@@ -236,12 +237,12 @@ export function MessageBubble({
                 {bot.name}
               </span>
               <span className="text-[11.5px]" style={{ color: 'var(--grok-bot-rich-ink-3)' }}>
-                {message.timestamp}
+                {localize(message.timestamp)}
               </span>
             </div>
             {message.text && (
               <div className="px-4 pt-2.5 pb-1 text-[13px]" style={{ color: 'var(--grok-bot-rich-ink-2)' }}>
-                {message.text}
+                {localize(message.text)}
               </div>
             )}
             <div className="flex flex-col py-2 px-2">
@@ -264,7 +265,7 @@ export function MessageBubble({
                   ) : (
                     <Circle className="w-4 h-4 shrink-0" style={{ color: 'var(--grok-bot-text-tertiary)' }} />
                   )}
-                  <span style={{ color: 'var(--grok-bot-rich-ink)' }}>{item.label}</span>
+                  <span style={{ color: 'var(--grok-bot-rich-ink)' }}>{localize(item.label)}</span>
                 </div>
               ))}
             </div>
@@ -281,7 +282,7 @@ export function MessageBubble({
           >
             {message.choicePrompt && (
               <div className="text-[13.5px] font-medium mb-2.5" style={{ color: 'var(--grok-bot-rich-ink)' }}>
-                {message.choicePrompt}
+                {localize(message.choicePrompt)}
               </div>
             )}
             <div className="flex flex-col gap-1.5">
@@ -310,11 +311,11 @@ export function MessageBubble({
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-[13px] font-medium" style={{ color: 'var(--grok-bot-rich-ink)' }}>
-                      {opt.label}
+                      {localize(opt.label)}
                     </span>
                     {opt.description && (
                       <span className="block text-[12px] mt-0.5 leading-snug" style={{ color: 'var(--grok-bot-rich-ink-3)' }}>
-                        {opt.description}
+                        {localize(opt.description)}
                       </span>
                     )}
                   </span>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { initCrossTabSync, useGrokBotStore } from '@grok-bot/core';
+import { initCrossTabSync, useGrokBotStore, useLocale } from '@grok-bot/core';
 import { Sidebar } from './components/Sidebar';
 import { ChatWorkspace } from './components/ChatWorkspace';
 import { CloudComputerPanel } from './components/CloudComputerPanel';
@@ -26,6 +26,8 @@ export function DesktopApp({
   showTrafficLights = true,
   className = '',
 }: DesktopAppProps): React.JSX.Element {
+  const { tx } = useLocale();
+
   // 从共享 Store 读取状态与动作
   const resolvedTheme = useGrokBotStore((s) => s.resolvedTheme);
   const themePreference = useGrokBotStore((s) => s.themePreference);
@@ -202,7 +204,7 @@ export function DesktopApp({
         else if (cloudExpanded) setCloudExpanded(false);
         else if (cloudComputer.teachTask.recording) {
           stopTeachTask();
-          showToast('已停止录制并生成 Draft Skill', 'success');
+          showToast(tx('已停止录制并生成技能草稿', 'Recording stopped · Draft skill created'), 'success');
         }
       }
     };
@@ -221,12 +223,13 @@ export function DesktopApp({
     cloudComputer.teachTask.recording,
     stopTeachTask,
     showToast,
+    tx,
   ]);
 
   if (!activeBot) {
     return (
       <div className="w-full h-full flex items-center justify-center text-sm">
-        No bots available
+        {tx('暂无可用 Bot', 'No bots available')}
       </div>
     );
   }
@@ -282,7 +285,7 @@ export function DesktopApp({
         }}
         role="separator"
         aria-orientation="vertical"
-        aria-label="调整侧栏宽度"
+        aria-label={tx('调整侧栏宽度', 'Resize sidebar')}
       />
 
       {/* 中：Teammate 对话主画布 */}
@@ -305,13 +308,16 @@ export function DesktopApp({
         onSend={(text, options) => sendMessage(activeBot.id, text, options)}
         onResolveApproval={(messageId, decision, ruleChoice) => {
           resolveApproval(activeBot.id, messageId, decision, ruleChoice);
-          showToast(decision === 'approve' ? '已批准执行' : '已拒绝此操作', decision === 'approve' ? 'success' : 'neutral');
+          showToast(
+            decision === 'approve' ? tx('已批准执行', 'Approved') : tx('已拒绝此操作', 'Denied'),
+            decision === 'approve' ? 'success' : 'neutral'
+          );
         }}
         onToggleReaction={(messageId, emoji) => toggleReaction(activeBot.id, messageId, emoji)}
         onSelectChoice={(messageId, optionId) => selectChoiceOption(activeBot.id, messageId, optionId)}
         onTriggerApprovalDemo={() => {
           triggerDemoScenario('approval_push');
-          showToast('已模拟生成一条待审批卡片');
+          showToast(tx('已模拟生成一条待审批卡片', 'Simulated a pending approval card'));
         }}
         onToast={(text) => showToast(text)}
       />
@@ -329,7 +335,7 @@ export function DesktopApp({
               }}
               role="separator"
               aria-orientation="vertical"
-              aria-label="调整云电脑面板宽度"
+              aria-label={tx('调整云电脑面板宽度', 'Resize Cloud Computer panel')}
             />
           )}
           <CloudComputerPanel
@@ -349,11 +355,13 @@ export function DesktopApp({
             onSimulateCursor={simulateAgentCursorStep}
             onStartTeach={() => {
               startTeachTask(activeBot.id);
-              showToast('已开始录制教学，点击浏览器元素可记录步骤');
+              showToast(
+                tx('已开始录制教学，点击浏览器元素可记录步骤', 'Recording started · click browser elements to capture steps')
+              );
             }}
             onStopTeach={() => {
               stopTeachTask();
-              showToast('已生成 Draft Skill 与 Routine', 'success');
+              showToast(tx('已生成技能草稿与定时任务', 'Draft skill & routine created'), 'success');
             }}
             onRecordStep={recordTeachStep}
             onToast={(text) => showToast(text)}
@@ -383,7 +391,7 @@ export function DesktopApp({
         onInstall={(tplId) => {
           const added = installExploreBot(tplId, { selectOnDesktop: true });
           if (added) {
-            showToast(`已将 ${added.name} 加入侧栏`, 'success');
+            showToast(tx(`已将 ${added.name} 加入侧栏`, `Added ${added.name} to sidebar`), 'success');
             setExploreOpen(false);
           }
         }}
@@ -416,7 +424,7 @@ export function DesktopApp({
         onCreate={(input) => {
           const created = createBot(input);
           setActiveDesktopBot(created.id);
-          showToast(`已创建 ${created.name}`, 'success');
+          showToast(tx(`已创建 ${created.name}`, `Created ${created.name}`), 'success');
         }}
       />
 
@@ -426,7 +434,10 @@ export function DesktopApp({
         onClose={() => setPointChatOpen(false)}
         onInject={(payload) => {
           injectScreenSelection(activeBot.id, payload);
-          showToast(`已注入 ${payload.sourceApp} 选区至 ${activeBot.name}`, 'success');
+          showToast(
+            tx(`已注入 ${payload.sourceApp} 选区至 ${activeBot.name}`, `Sent ${payload.sourceApp} excerpt to ${activeBot.name}`),
+            'success'
+          );
         }}
       />
 

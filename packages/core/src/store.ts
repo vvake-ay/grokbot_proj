@@ -6,6 +6,7 @@ import {
 } from './seedData';
 import {
   CURSOR_WAYPOINTS,
+  CURSOR_WAYPOINTS_ZH,
   buildSimulatedReply,
   clearAllScheduledTimers,
   createId,
@@ -21,6 +22,7 @@ import type {
   BotSkill,
   DemoScenario,
   GrokBotStore,
+  Locale,
   Message,
   NotificationItem,
   PushBannerEvent,
@@ -43,6 +45,16 @@ let cursorWaypointIndex = 0;
 let isApplyingRemoteSync = false;
 let listenersBound = false;
 
+function normalizeLocale(value: unknown): Locale {
+  return value === 'zh-CN' ? 'zh-CN' : 'en';
+}
+
+function applyDocumentLang(locale: Locale): void {
+  if (typeof document !== 'undefined' && document.documentElement) {
+    document.documentElement.lang = locale;
+  }
+}
+
 function resolveThemeValue(pref: ThemePreference): ResolvedTheme {
   if (pref === 'light' || pref === 'dark') return pref;
   if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
@@ -61,6 +73,7 @@ function stopTeachInterval(): void {
 function extractSnapshot(state: GrokBotStore): WorkspaceSnapshot {
   return {
     version: state.version,
+    locale: state.locale,
     themePreference: state.themePreference,
     activeDesktopBotId: state.activeDesktopBotId,
     activeMobileBotId: state.activeMobileBotId,
@@ -105,7 +118,11 @@ function loadPersistedSnapshot(): WorkspaceSnapshot | null {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as unknown;
-    return isValidSnapshot(parsed) ? parsed : null;
+    if (!isValidSnapshot(parsed)) return null;
+    return {
+      ...parsed,
+      locale: normalizeLocale((parsed as Partial<WorkspaceSnapshot>).locale),
+    };
   } catch {
     return null;
   }
@@ -154,10 +171,14 @@ function computeBotStatusAfterApproval(messages: Message[]): Bot['status'] {
   return hasPending ? 'needs_approval' : 'completed';
 }
 
-function appendAuditLog(logs: AuditLogEntry[], entry: Omit<AuditLogEntry, 'id' | 'timestamp'>): AuditLogEntry[] {
+function appendAuditLog(
+  logs: AuditLogEntry[],
+  entry: Omit<AuditLogEntry, 'id' | 'timestamp'>,
+  locale: Locale = 'en'
+): AuditLogEntry[] {
   const newEntry: AuditLogEntry = {
     id: createId('log'),
-    timestamp: formatTimeLabel(),
+    timestamp: formatTimeLabel(new Date(), locale),
     ...entry,
   };
   return [newEntry, ...logs].slice(0, 60);
@@ -169,9 +190,10 @@ export const useGrokBotStore = create<GrokBotStore>((set, get) => {
   const commit = (updater: (state: GrokBotStore) => Partial<GrokBotStore>, shouldBroadcast = true) => {
     set((state) => {
       const patch = updater(state);
+      const nextLocale = patch.locale ?? state.locale;
       return {
         ...patch,
-        lastSyncedAt: patch.lastSyncedAt ?? formatTimeLabel(),
+        lastSyncedAt: patch.lastSyncedAt ?? formatTimeLabel(new Date(), nextLocale),
         syncPulseAt: shouldBroadcast ? Date.now() : state.syncPulseAt,
       };
     });
@@ -186,6 +208,22 @@ export const useGrokBotStore = create<GrokBotStore>((set, get) => {
     highlightedApprovalId: null,
     syncPulseAt: Date.now(),
     isOffline: false,
+
+    setLocale: (locale) => {
+      const nextLocale = normalizeLocale(locale);
+      applyDocumentLang(nextLocale);
+      commit(() => ({
+        locale: nextLocale,
+      }));
+    },
+
+    toggleLocale: () => {
+      const nextLocale: Locale = get().locale === 'zh-CN' ? 'en' : 'zh-CN';
+      applyDocumentLang(nextLocale);
+      commit(() => ({
+        locale: nextLocale,
+      }));
+    },
 
     setThemePreference: (pref) => {
       commit(() => ({
@@ -253,7 +291,8 @@ export const useGrokBotStore = create<GrokBotStore>((set, get) => {
       const bot = get().bots.find((b) => b.id === botId);
       if (!bot) return;
 
-      const timeLabel = formatTimeLabel();
+      const locale = get().locale;
+      const timeLabel = formatTimeLabel(new Date(), locale);
       const userMsg: Message = {
         id: createId('msg-u'),
         botId,
@@ -266,8 +305,9 @@ export const useGrokBotStore = create<GrokBotStore>((set, get) => {
       const plan = buildSimulatedReply(bot, trimmed, {
         forceApproval: options.forceApproval,
         approvalCategory: options.approvalCategory,
+        locale,
       });
-      const sceneInfo = getSceneForBot(botId);
+      const sceneInfo = getSceneForBot(botId, locale);
 
       commit((state) => ({
         bots: state.bots.map((b) =>
@@ -329,7 +369,9 @@ export const useGrokBotStore = create<GrokBotStore>((set, get) => {
       scheduleTimer(() => {
         const currentBot = get().bots.find((b) => b.id === botId);
         if (!currentBot) return;
-        const replyTime = formatTimeLabel();
+        const replyLocale = get().locale;
+        const replyIsZh = replyLocale === 'zh-CN';
+        const replyTime = formatTimeLabel(new Date(), replyLocale);
 
         const agentMsg: Message = {
           id: createId('msg-a'),
@@ -399,7 +441,11 @@ export const useGrokBotStore = create<GrokBotStore>((set, get) => {
                   unreadCount:
                     plan.approval && state.activeMobileBotId !== botId ? b.unreadCount + 1 : b.unreadCount,
                   lastActivityAt: replyTime,
-                  lastPreview: plan.approval ? `Needs OK · ${plan.approval.title}` : plan.replyText,
+                  lastPreview: plan.approval
+                    ? replyIsZh
+                      ? `待审批 · ${plan.approval.title}`
+                      : `Needs OK · ${plan.approval.title}`
+                    : plan.replyText,
                 }
               : b
           ),
@@ -409,7 +455,13 @@ export const useGrokBotStore = create<GrokBotStore>((set, get) => {
           },
           cloudComputer: {
             ...state.cloudComputer,
-            statusText: plan.approval ? `Waiting for your OK · ${currentBot.name}` : `Idle · ${currentBot.name}`,
+            statusText: plan.approval
+              ? replyIsZh
+                ? `等待你的确认 · ${currentBot.name}`
+                : `Waiting for your OK · ${currentBot.name}`
+              : replyIsZh
+                ? `空闲 · ${currentBot.name}`
+                : `Idle · ${currentBot.name}`,
             agentCursor: {
               ...state.cloudComputer.agentCursor,
               clicking: false,
@@ -418,14 +470,22 @@ export const useGrokBotStore = create<GrokBotStore>((set, get) => {
           },
           notifications: newNotification ? [newNotification, ...state.notifications] : state.notifications,
           activePushBanner: newPushBanner ?? state.activePushBanner,
-          auditLogs: appendAuditLog(state.auditLogs, {
-            channel: 'action',
-            actor: currentBot.name,
-            botId,
-            action: plan.approval ? 'approval.requested' : 'message.completed',
-            detail: plan.approval ? `Queued approval: ${plan.approval.title}` : trimmed,
-            status: plan.approval ? 'warning' : 'ok',
-          }),
+          auditLogs: appendAuditLog(
+            state.auditLogs,
+            {
+              channel: 'action',
+              actor: currentBot.name,
+              botId,
+              action: plan.approval ? 'approval.requested' : 'message.completed',
+              detail: plan.approval
+                ? replyIsZh
+                  ? `已加入审批队列：${plan.approval.title}`
+                  : `Queued approval: ${plan.approval.title}`
+                : trimmed,
+              status: plan.approval ? 'warning' : 'ok',
+            },
+            replyLocale
+          ),
         }));
       }, 950);
     },
@@ -472,10 +532,23 @@ export const useGrokBotStore = create<GrokBotStore>((set, get) => {
         const bot = get().bots.find((b) => b.id === botId);
         if (!bot) return;
 
-        const nowLabel = formatTimeLabel();
+        const locale = get().locale;
+        const isZh = locale === 'zh-CN';
+        const nowLabel = formatTimeLabel(new Date(), locale);
         const finalStatus = decision === 'approve' ? 'approved' : 'denied';
-        const receiptText =
-          decision === 'approve'
+        const ruleLabelZh: Record<string, string> = {
+          once: '仅本次',
+          always: '始终允许',
+          deny_once: '本次拒绝',
+          never: '永不允许',
+        };
+        const receiptText = isZh
+          ? decision === 'approve'
+            ? approval.category === 'send'
+              ? `已批准 · ${approval.title} 正在发送中。`
+              : `已批准 · ${approval.title} 已执行并同步。`
+            : `已拒绝 · ${approval.title} 已拦截，未发送任何更改。`
+          : decision === 'approve'
             ? approval.category === 'send'
               ? `Approved · ${approval.title} is sending now.`
               : `Approved · ${approval.title} executed and synced.`
@@ -491,7 +564,13 @@ export const useGrokBotStore = create<GrokBotStore>((set, get) => {
             {
               id: createId('rc'),
               label: approval.title,
-              detail: decision === 'approve' ? `approved (${resolvedRule})` : `denied (${resolvedRule})`,
+              detail: isZh
+                ? decision === 'approve'
+                  ? `已批准（${ruleLabelZh[resolvedRule] ?? resolvedRule}）`
+                  : `已拒绝（${ruleLabelZh[resolvedRule] ?? resolvedRule}）`
+                : decision === 'approve'
+                  ? `approved (${resolvedRule})`
+                  : `denied (${resolvedRule})`,
               done: decision === 'approve',
             },
           ],
@@ -554,14 +633,18 @@ export const useGrokBotStore = create<GrokBotStore>((set, get) => {
               state.activePushBanner?.approvalId === approval.id ? null : state.activePushBanner,
             highlightedApprovalId:
               state.highlightedApprovalId === approval.id ? null : state.highlightedApprovalId,
-            auditLogs: appendAuditLog(state.auditLogs, {
-              channel: 'action',
-              actor: 'You',
-              botId,
-              action: decision === 'approve' ? 'approval.approved' : 'approval.denied',
-              detail: `${approval.title} (${resolvedRule})`,
-              status: decision === 'approve' ? 'ok' : 'blocked',
-            }),
+            auditLogs: appendAuditLog(
+              state.auditLogs,
+              {
+                channel: 'action',
+                actor: isZh ? '你' : 'You',
+                botId,
+                action: decision === 'approve' ? 'approval.approved' : 'approval.denied',
+                detail: `${approval.title} (${resolvedRule})`,
+                status: decision === 'approve' ? 'ok' : 'blocked',
+              },
+              locale
+            ),
           };
         });
       }, 450);
@@ -645,13 +728,17 @@ export const useGrokBotStore = create<GrokBotStore>((set, get) => {
 
     createBot: (input) => {
       const id = createId('bot');
-      const nowLabel = formatTimeLabel();
+      const locale = get().locale;
+      const isZh = locale === 'zh-CN';
+      const nowLabel = formatTimeLabel(new Date(), locale);
       const skill: BotSkill | null = input.defaultSkill
         ? {
             id: createId('sk'),
             title: input.defaultSkill,
             description: input.description,
-            steps: ['Load context from workspace', 'Execute task and post receipt'],
+            steps: isZh
+              ? ['从工作区加载上下文', '执行任务并生成执行回执']
+              : ['Load context from workspace', 'Execute task and post receipt'],
             source: 'built_in',
             createdAt: nowLabel,
           }
@@ -671,7 +758,7 @@ export const useGrokBotStore = create<GrokBotStore>((set, get) => {
         unreadCount: 0,
         lastActivityAt: nowLabel,
         lastPreview: input.samplePrompt ?? input.description,
-        originTag: input.originTag ?? 'Synced · macOS',
+        originTag: input.originTag ?? (isZh ? '已同步 · macOS' : 'Synced · macOS'),
         memoryNotes: [],
         skills: skill ? [skill] : [],
       };
@@ -680,11 +767,15 @@ export const useGrokBotStore = create<GrokBotStore>((set, get) => {
         id: createId('msg-w'),
         botId: id,
         kind: 'agent',
-        text: input.samplePrompt
-          ? `${input.name} is ready. Try: “${input.samplePrompt}”`
-          : `${input.name} joined your workspace and is ready to help.`,
+        text: isZh
+          ? input.samplePrompt
+            ? `${input.name} 已就绪。可以试试：「${input.samplePrompt}」`
+            : `${input.name} 已加入工作区，随时可以开始协作。`
+          : input.samplePrompt
+            ? `${input.name} is ready. Try: “${input.samplePrompt}”`
+            : `${input.name} joined your workspace and is ready to help.`,
         timestamp: nowLabel,
-        groupDivider: 'Today',
+        groupDivider: isZh ? '今天' : 'Today',
       };
 
       commit((state) => ({
@@ -693,14 +784,18 @@ export const useGrokBotStore = create<GrokBotStore>((set, get) => {
           ...state.messagesByBot,
           [id]: [welcomeMessage],
         },
-        auditLogs: appendAuditLog(state.auditLogs, {
-          channel: 'audit',
-          actor: 'You',
-          botId: id,
-          action: 'bot.created',
-          detail: `Added ${newBot.name} (${newBot.role})`,
-          status: 'ok',
-        }),
+        auditLogs: appendAuditLog(
+          state.auditLogs,
+          {
+            channel: 'audit',
+            actor: isZh ? '你' : 'You',
+            botId: id,
+            action: 'bot.created',
+            detail: isZh ? `已添加 ${newBot.name}（${newBot.role}）` : `Added ${newBot.name} (${newBot.role})`,
+            status: 'ok',
+          },
+          locale
+        ),
       }));
 
       return newBot;
@@ -709,6 +804,7 @@ export const useGrokBotStore = create<GrokBotStore>((set, get) => {
     installExploreBot: (templateId, options = {}) => {
       const template = get().exploreTemplates.find((t) => t.id === templateId);
       if (!template) return null;
+      const isZh = get().locale === 'zh-CN';
 
       const existing = get().bots.find((b) => b.name.toLowerCase() === template.name.toLowerCase());
       if (existing) {
@@ -721,13 +817,20 @@ export const useGrokBotStore = create<GrokBotStore>((set, get) => {
 
       const installed = get().createBot({
         name: template.name,
-        role: template.category === 'Featured' ? `By ${template.creator}` : 'Grok Bot Team',
+        role:
+          template.category === 'Featured'
+            ? isZh
+              ? `由 ${template.creator} 创建`
+              : `By ${template.creator}`
+            : isZh
+              ? 'Grok Bot 团队'
+              : 'Grok Bot Team',
         description: template.tagline,
         shape: template.shape,
         color: template.color,
         sectionId: 'workspace',
         pinned: false,
-        originTag: `Explore · ${template.creator}`,
+        originTag: isZh ? `探索 · ${template.creator}` : `Explore · ${template.creator}`,
         samplePrompt: template.samplePrompt,
         defaultSkill: template.defaultSkill,
       });
@@ -741,6 +844,8 @@ export const useGrokBotStore = create<GrokBotStore>((set, get) => {
     },
 
     clearBotMemory: (botId, index) => {
+      const locale = get().locale;
+      const isZh = locale === 'zh-CN';
       commit((state) => ({
         bots: state.bots.map((b) =>
           b.id === botId
@@ -750,14 +855,18 @@ export const useGrokBotStore = create<GrokBotStore>((set, get) => {
               }
             : b
         ),
-        auditLogs: appendAuditLog(state.auditLogs, {
-          channel: 'audit',
-          actor: 'You',
-          botId,
-          action: 'memory.removed',
-          detail: `Removed memory note #${index + 1}`,
-          status: 'ok',
-        }),
+        auditLogs: appendAuditLog(
+          state.auditLogs,
+          {
+            channel: 'audit',
+            actor: isZh ? '你' : 'You',
+            botId,
+            action: 'memory.removed',
+            detail: isZh ? `已移除记忆条目 #${index + 1}` : `Removed memory note #${index + 1}`,
+            status: 'ok',
+          },
+          locale
+        ),
       }));
     },
 
@@ -797,6 +906,8 @@ export const useGrokBotStore = create<GrokBotStore>((set, get) => {
     },
 
     toggleCloudControl: (forceValue) => {
+      const locale = get().locale;
+      const isZh = locale === 'zh-CN';
       commit((state) => {
         const nextControl = forceValue ?? !state.cloudComputer.inControl;
         return {
@@ -804,25 +915,41 @@ export const useGrokBotStore = create<GrokBotStore>((set, get) => {
             ...state.cloudComputer,
             inControl: nextControl,
             statusText: nextControl
-              ? 'Waiting for SSO / 2FA confirmation'
-              : 'Autonomous mode active',
+              ? isZh
+                ? '等待 SSO / 二次验证确认'
+                : 'Waiting for SSO / 2FA confirmation'
+              : isZh
+                ? '自主执行模式运行中'
+                : 'Autonomous mode active',
             agentCursor: nextControl
-              ? { x: 54, y: 44, clicking: false, actor: 'you', label: 'You' }
+              ? { x: 54, y: 44, clicking: false, actor: 'you', label: isZh ? '你' : 'You' }
               : { x: 42, y: 38, clicking: false, actor: 'bot', label: 'Launch Bot' },
           },
-          auditLogs: appendAuditLog(state.auditLogs, {
-            channel: 'action',
-            actor: nextControl ? 'You' : 'Cloud Computer',
-            action: nextControl ? 'control.taken' : 'control.returned',
-            detail: nextControl ? 'Human operator took control of Cloud Computer.' : 'Control returned to Bot.',
-            status: nextControl ? 'warning' : 'ok',
-          }),
+          auditLogs: appendAuditLog(
+            state.auditLogs,
+            {
+              channel: 'action',
+              actor: nextControl ? (isZh ? '你' : 'You') : isZh ? '云端电脑' : 'Cloud Computer',
+              action: nextControl ? 'control.taken' : 'control.returned',
+              detail: nextControl
+                ? isZh
+                  ? '人工操作员已接管云端电脑控制权。'
+                  : 'Human operator took control of Cloud Computer.'
+                : isZh
+                  ? '控制权已交还 Bot。'
+                  : 'Control returned to Bot.',
+              status: nextControl ? 'warning' : 'ok',
+            },
+            locale
+          ),
         };
       });
     },
 
     simulateAgentCursorStep: () => {
-      const waypoint = CURSOR_WAYPOINTS[cursorWaypointIndex % CURSOR_WAYPOINTS.length];
+      const isZh = get().locale === 'zh-CN';
+      const waypoints = isZh ? CURSOR_WAYPOINTS_ZH : CURSOR_WAYPOINTS;
+      const waypoint = waypoints[cursorWaypointIndex % waypoints.length];
       cursorWaypointIndex += 1;
       const activeBot = get().bots.find((b) => b.id === get().activeDesktopBotId);
       commit((state) => ({
@@ -843,8 +970,9 @@ export const useGrokBotStore = create<GrokBotStore>((set, get) => {
 
     startTeachTask: (botId) => {
       stopTeachInterval();
+      const isZh = get().locale === 'zh-CN';
       const bot = get().bots.find((b) => b.id === botId);
-      const botName = bot?.name ?? 'Weekly Reporting';
+      const botName = bot?.name ?? (isZh ? '每周报表' : 'Weekly Reporting');
 
       commit((state) => ({
         cloudComputer: {
@@ -855,13 +983,13 @@ export const useGrokBotStore = create<GrokBotStore>((set, get) => {
           scene: 'analytics',
           url: 'https://analytics.pendel.co/reports/weekly-funnel',
           inControl: false,
-          statusText: `${botName} is watching and learning`,
+          statusText: isZh ? `${botName} 正在观看并学习` : `${botName} is watching and learning`,
           teachTask: {
             recording: true,
             elapsedSec: 0,
             botId,
             botName,
-            capturedSteps: ['Opened weekly funnel dashboard'],
+            capturedSteps: [isZh ? '已打开每周漏斗看板' : 'Opened weekly funnel dashboard'],
             lastDraftSkill: state.cloudComputer.teachTask.lastDraftSkill,
           },
         },
@@ -911,18 +1039,22 @@ export const useGrokBotStore = create<GrokBotStore>((set, get) => {
       const teach = state.cloudComputer.teachTask;
       if (!teach.recording) return;
 
+      const locale = state.locale;
+      const isZh = locale === 'zh-CN';
       const targetBotId = teach.botId ?? state.activeDesktopBotId;
-      const nowLabel = formatTimeLabel();
+      const nowLabel = formatTimeLabel(new Date(), locale);
       const steps =
         teach.capturedSteps.length > 0
           ? teach.capturedSteps
-          : ['Captured workflow steps from Cloud Computer'];
-      const skillTitle = `${teach.botName} flow`;
+          : [isZh ? '已从云端电脑捕获工作流步骤' : 'Captured workflow steps from Cloud Computer'];
+      const skillTitle = isZh ? `${teach.botName} 流程` : `${teach.botName} flow`;
 
       const draftSkill: BotSkill = {
         id: createId('sk-taught'),
         title: skillTitle,
-        description: `Recorded from Teach a task (${teach.elapsedSec}s, ${steps.length} steps).`,
+        description: isZh
+          ? `由「教它做任务」录制（耗时 ${teach.elapsedSec} 秒，共 ${steps.length} 步）。`
+          : `Recorded from Teach a task (${teach.elapsedSec}s, ${steps.length} steps).`,
         trigger: `/${teach.botName.toLowerCase().replace(/\s+/g, '-')}`,
         steps,
         source: 'taught',
@@ -933,22 +1065,24 @@ export const useGrokBotStore = create<GrokBotStore>((set, get) => {
         id: createId('rt'),
         botId: targetBotId,
         title: skillTitle,
-        scheduleLabel: 'Weekdays 09:00',
+        scheduleLabel: isZh ? '工作日 09:00' : 'Weekdays 09:00',
         dayIndices: [1, 2, 3, 4, 5],
         hour: 9,
         triggerType: 'cron',
         skillName: skillTitle,
         enabled: true,
         lastStatus: 'success',
-        lastRunAt: 'Just recorded',
-        nextRunAt: 'Tomorrow 9:00 AM',
+        lastRunAt: isZh ? '刚刚录制' : 'Just recorded',
+        nextRunAt: isZh ? '明天 9:00' : 'Tomorrow 9:00 AM',
       };
 
       const systemMsg: Message = {
         id: createId('msg-sys'),
         botId: targetBotId,
         kind: 'system',
-        text: `Created routine · ${skillTitle} (${steps.length} steps)`,
+        text: isZh
+          ? `已创建定时任务 · ${skillTitle}（${steps.length} 步）`
+          : `Created routine · ${skillTitle} (${steps.length} steps)`,
         timestamp: nowLabel,
       };
 
@@ -959,7 +1093,7 @@ export const useGrokBotStore = create<GrokBotStore>((set, get) => {
                 ...b,
                 skills: [draftSkill, ...b.skills],
                 lastActivityAt: nowLabel,
-                lastPreview: `Created routine · ${skillTitle}`,
+                lastPreview: isZh ? `已创建定时任务 · ${skillTitle}` : `Created routine · ${skillTitle}`,
               }
             : b
         ),
@@ -970,7 +1104,7 @@ export const useGrokBotStore = create<GrokBotStore>((set, get) => {
         routines: [newRoutine, ...s.routines],
         cloudComputer: {
           ...s.cloudComputer,
-          statusText: 'Draft skill ready for review',
+          statusText: isZh ? '技能草稿已就绪，待审阅' : 'Draft skill ready for review',
           teachTask: {
             recording: false,
             elapsedSec: 0,
@@ -980,21 +1114,29 @@ export const useGrokBotStore = create<GrokBotStore>((set, get) => {
             lastDraftSkill: { title: skillTitle, steps },
           },
         },
-        auditLogs: appendAuditLog(s.auditLogs, {
-          channel: 'action',
-          actor: teach.botName,
-          botId: targetBotId,
-          action: 'teach.saved_skill',
-          detail: `Draft skill "${skillTitle}" (${steps.length} steps) saved and linked to routine.`,
-          status: 'ok',
-        }),
+        auditLogs: appendAuditLog(
+          s.auditLogs,
+          {
+            channel: 'action',
+            actor: teach.botName,
+            botId: targetBotId,
+            action: 'teach.saved_skill',
+            detail: isZh
+              ? `技能草稿「${skillTitle}」（${steps.length} 步）已保存并关联定时任务。`
+              : `Draft skill "${skillTitle}" (${steps.length} steps) saved and linked to routine.`,
+            status: 'ok',
+          },
+          locale
+        ),
       }));
     },
 
     injectScreenSelection: (botId, payload: ScreenContextPayload) => {
       const bot = get().bots.find((b) => b.id === botId);
       if (!bot) return;
-      const nowLabel = formatTimeLabel();
+      const locale = get().locale;
+      const isZh = locale === 'zh-CN';
+      const nowLabel = formatTimeLabel(new Date(), locale);
 
       const ctxMsg: Message = {
         id: createId('msg-ctx'),
@@ -1012,9 +1154,9 @@ export const useGrokBotStore = create<GrokBotStore>((set, get) => {
             ? {
                 ...b,
                 status: 'working',
-                workingLabel: `Reading ${payload.sourceApp}`,
+                workingLabel: isZh ? `正在读取 ${payload.sourceApp}` : `Reading ${payload.sourceApp}`,
                 lastActivityAt: nowLabel,
-                lastPreview: `Point & Chat · ${payload.regionLabel}`,
+                lastPreview: isZh ? `圈选对话 · ${payload.regionLabel}` : `Point & Chat · ${payload.regionLabel}`,
               }
             : b
         ),
@@ -1022,25 +1164,33 @@ export const useGrokBotStore = create<GrokBotStore>((set, get) => {
           ...state.messagesByBot,
           [botId]: [...(state.messagesByBot[botId] ?? []), ctxMsg],
         },
-        auditLogs: appendAuditLog(state.auditLogs, {
-          channel: 'action',
-          actor: 'You',
-          botId,
-          action: 'screen.injected',
-          detail: `${payload.sourceApp} · ${payload.regionLabel}`,
-          status: 'ok',
-        }),
+        auditLogs: appendAuditLog(
+          state.auditLogs,
+          {
+            channel: 'action',
+            actor: isZh ? '你' : 'You',
+            botId,
+            action: 'screen.injected',
+            detail: `${payload.sourceApp} · ${payload.regionLabel}`,
+            status: 'ok',
+          },
+          locale
+        ),
       }));
 
       scheduleTimer(() => {
         const currentBot = get().bots.find((b) => b.id === botId);
         if (!currentBot) return;
-        const replyTime = formatTimeLabel();
+        const replyLocale = get().locale;
+        const replyIsZh = replyLocale === 'zh-CN';
+        const replyTime = formatTimeLabel(new Date(), replyLocale);
         const analysisMsg: Message = {
           id: createId('msg-ctx-r'),
           botId,
           kind: 'agent',
-          text: `I inspected “${payload.regionLabel}” from ${payload.sourceApp}. Key detail noted: “${payload.excerpt.slice(0, 72)}”. Want me to turn this into a follow-up action?`,
+          text: replyIsZh
+            ? `我已查看来自 ${payload.sourceApp} 的「${payload.regionLabel}」。提取到的关键信息：「${payload.excerpt.slice(0, 72)}」。需要将它转为后续待办动作吗？`
+            : `I inspected “${payload.regionLabel}” from ${payload.sourceApp}. Key detail noted: “${payload.excerpt.slice(0, 72)}”. Want me to turn this into a follow-up action?`,
           timestamp: replyTime,
         };
         commit((state) => ({
@@ -1064,13 +1214,20 @@ export const useGrokBotStore = create<GrokBotStore>((set, get) => {
     },
 
     toggleRoutine: (routineId) => {
+      const isZh = get().locale === 'zh-CN';
       commit((state) => ({
         routines: state.routines.map((r) =>
           r.id === routineId
             ? {
                 ...r,
                 enabled: !r.enabled,
-                nextRunAt: !r.enabled ? 'Scheduled' : 'Paused',
+                nextRunAt: !r.enabled
+                  ? isZh
+                    ? '已排期'
+                    : 'Scheduled'
+                  : isZh
+                    ? '已暂停'
+                    : 'Paused',
               }
             : r
         ),
@@ -1080,13 +1237,17 @@ export const useGrokBotStore = create<GrokBotStore>((set, get) => {
     runRoutineNow: (routineId) => {
       const routine = get().routines.find((r) => r.id === routineId);
       if (!routine) return;
-      const nowLabel = formatTimeLabel();
+      const locale = get().locale;
+      const isZh = locale === 'zh-CN';
+      const nowLabel = formatTimeLabel(new Date(), locale);
 
       const notification: NotificationItem = {
         id: createId('nt'),
         botId: routine.botId,
-        title: `Routine executed · ${routine.title}`,
-        body: `Skill "${routine.skillName}" completed cleanly.`,
+        title: isZh ? `定时任务已执行 · ${routine.title}` : `Routine executed · ${routine.title}`,
+        body: isZh
+          ? `技能「${routine.skillName}」已顺利完成。`
+          : `Skill "${routine.skillName}" completed cleanly.`,
         timestamp: nowLabel,
         kind: 'routine',
         read: false,
@@ -1096,31 +1257,41 @@ export const useGrokBotStore = create<GrokBotStore>((set, get) => {
         id: createId('msg-rt'),
         botId: routine.botId,
         kind: 'system',
-        text: `Ran routine · ${routine.title}`,
+        text: isZh ? `已运行定时任务 · ${routine.title}` : `Ran routine · ${routine.title}`,
         timestamp: nowLabel,
       };
 
       commit((state) => ({
         routines: state.routines.map((r) =>
-          r.id === routineId ? { ...r, lastStatus: 'success', lastRunAt: `Today ${nowLabel}` } : r
+          r.id === routineId
+            ? { ...r, lastStatus: 'success', lastRunAt: isZh ? `今天 ${nowLabel}` : `Today ${nowLabel}` }
+            : r
         ),
         messagesByBot: {
           ...state.messagesByBot,
           [routine.botId]: [...(state.messagesByBot[routine.botId] ?? []), systemMsg],
         },
         notifications: [notification, ...state.notifications],
-        auditLogs: appendAuditLog(state.auditLogs, {
-          channel: 'action',
-          actor: routine.title,
-          botId: routine.botId,
-          action: 'routine.manual_run',
-          detail: `Triggered skill "${routine.skillName}" manually.`,
-          status: 'ok',
-        }),
+        auditLogs: appendAuditLog(
+          state.auditLogs,
+          {
+            channel: 'action',
+            actor: routine.title,
+            botId: routine.botId,
+            action: 'routine.manual_run',
+            detail: isZh
+              ? `已手动触发技能「${routine.skillName}」。`
+              : `Triggered skill "${routine.skillName}" manually.`,
+            status: 'ok',
+          },
+          locale
+        ),
       }));
     },
 
     togglePhoneConnector: (connectorId) => {
+      const locale = get().locale;
+      const isZh = locale === 'zh-CN';
       commit((state) => {
         const target = state.phoneConnectors.find((c) => c.id === connectorId);
         const nextEnabled = target ? !target.enabled : false;
@@ -1129,19 +1300,25 @@ export const useGrokBotStore = create<GrokBotStore>((set, get) => {
             c.id === connectorId ? { ...c, enabled: nextEnabled } : c
           ),
           auditLogs: target
-            ? appendAuditLog(state.auditLogs, {
-                channel: 'audit',
-                actor: 'You',
-                action: nextEnabled ? 'connector.enabled' : 'connector.disabled',
-                detail: `${target.name} (${target.permission})`,
-                status: 'ok',
-              })
+            ? appendAuditLog(
+                state.auditLogs,
+                {
+                  channel: 'audit',
+                  actor: isZh ? '你' : 'You',
+                  action: nextEnabled ? 'connector.enabled' : 'connector.disabled',
+                  detail: `${target.name} (${target.permission})`,
+                  status: 'ok',
+                },
+                locale
+              )
             : state.auditLogs,
         };
       });
     },
 
     toggleAppConnector: (connectorId) => {
+      const locale = get().locale;
+      const isZh = locale === 'zh-CN';
       commit((state) => {
         const target = state.appConnectors.find((c) => c.id === connectorId);
         const nextConnected = target ? !target.connected : false;
@@ -1151,33 +1328,51 @@ export const useGrokBotStore = create<GrokBotStore>((set, get) => {
               ? {
                   ...c,
                   connected: nextConnected,
-                  accountLabel: nextConnected ? c.accountLabel ?? 'Connected via desktop' : undefined,
+                  accountLabel: nextConnected
+                    ? c.accountLabel ?? (isZh ? '已通过桌面端连接' : 'Connected via desktop')
+                    : undefined,
                 }
               : c
           ),
           auditLogs: target
-            ? appendAuditLog(state.auditLogs, {
-                channel: 'audit',
-                actor: 'You',
-                action: nextConnected ? 'app.connected' : 'app.disconnected',
-                detail: `${target.name} (${target.category})`,
-                status: 'ok',
-              })
+            ? appendAuditLog(
+                state.auditLogs,
+                {
+                  channel: 'audit',
+                  actor: isZh ? '你' : 'You',
+                  action: nextConnected ? 'app.connected' : 'app.disconnected',
+                  detail: `${target.name} (${target.category})`,
+                  status: 'ok',
+                },
+                locale
+              )
             : state.auditLogs,
         };
       });
     },
 
     toggleAutoReview: () => {
+      const locale = get().locale;
+      const isZh = locale === 'zh-CN';
       commit((state) => ({
         autoReviewEnabled: !state.autoReviewEnabled,
-        auditLogs: appendAuditLog(state.auditLogs, {
-          channel: 'audit',
-          actor: 'You',
-          action: 'policy.auto_review',
-          detail: !state.autoReviewEnabled ? 'Auto-review enabled' : 'Auto-review disabled',
-          status: !state.autoReviewEnabled ? 'ok' : 'warning',
-        }),
+        auditLogs: appendAuditLog(
+          state.auditLogs,
+          {
+            channel: 'audit',
+            actor: isZh ? '你' : 'You',
+            action: 'policy.auto_review',
+            detail: !state.autoReviewEnabled
+              ? isZh
+                ? '已启用自动复核'
+                : 'Auto-review enabled'
+              : isZh
+                ? '已关闭自动复核'
+                : 'Auto-review disabled',
+            status: !state.autoReviewEnabled ? 'ok' : 'warning',
+          },
+          locale
+        ),
       }));
     },
 
@@ -1204,7 +1399,9 @@ export const useGrokBotStore = create<GrokBotStore>((set, get) => {
     },
 
     triggerDemoScenario: (scenario: DemoScenario) => {
-      const nowLabel = formatTimeLabel();
+      const locale = get().locale;
+      const isZh = locale === 'zh-CN';
+      const nowLabel = formatTimeLabel(new Date(), locale);
       if (scenario === 'approval_push') {
         const targetBotId = 'sales-outbound';
         const bot = get().bots.find((b) => b.id === targetBotId);
@@ -1214,6 +1411,9 @@ export const useGrokBotStore = create<GrokBotStore>((set, get) => {
         const msgId = createId('msg-demo-ap');
         const expiresAt = Date.now() + APPROVAL_TTL_MS;
 
+        const eyebrow = isZh ? 'Sales Outbound 请求确认' : 'Sales Outbound asks';
+        const title = isZh ? '发送 5 封跟进邮件？' : 'Send 5 warm follow-up emails?';
+
         const approvalMsg: Message = {
           id: msgId,
           botId: targetBotId,
@@ -1221,21 +1421,31 @@ export const useGrokBotStore = create<GrokBotStore>((set, get) => {
           timestamp: nowLabel,
           approval: {
             id: approvalId,
-            eyebrow: 'Sales Outbound asks',
-            title: 'Send 5 warm follow-up emails?',
-            subtitle: 'Triggered from desktop demo · Pending mobile OK',
+            eyebrow,
+            title,
+            subtitle: isZh
+              ? '由桌面端演示触发 · 等待移动端确认'
+              : 'Triggered from desktop demo · Pending mobile OK',
             category: 'send',
             status: 'pending',
-            primaryLabel: 'Send email',
-            secondaryLabel: 'Discard',
+            primaryLabel: isZh ? '发送邮件' : 'Send email',
+            secondaryLabel: isZh ? '拒绝' : 'Discard',
             expiresAt,
-            detailPreview: {
-              from: 'Sam <sam@pendel.co>',
-              to: 'Ops leads at 5 shortlisted accounts',
-              subject: 'Quick note after the Pendel Arc update',
-              body: 'We cut the same manual triage in half for two teams your size. Worth fifteen minutes next week? — Sam',
-              meta: ['5 recipients', 'Auto-review: Passed'],
-            },
+            detailPreview: isZh
+              ? {
+                  from: 'Sam <sam@pendel.co>',
+                  to: '5 家入围客户的运营负责人',
+                  subject: '关于 Pendel Arc 更新的简要同步',
+                  body: '我们曾帮两支与贵司规模相当的团队将同类手工分诊耗时减半。下周方便聊 15 分钟吗？— Sam',
+                  meta: ['5 位收件人', '自动复核：通过'],
+                }
+              : {
+                  from: 'Sam <sam@pendel.co>',
+                  to: 'Ops leads at 5 shortlisted accounts',
+                  subject: 'Quick note after the Pendel Arc update',
+                  body: 'We cut the same manual triage in half for two teams your size. Worth fifteen minutes next week? — Sam',
+                  meta: ['5 recipients', 'Auto-review: Passed'],
+                },
           },
         };
 
@@ -1247,8 +1457,8 @@ export const useGrokBotStore = create<GrokBotStore>((set, get) => {
           botColor: bot.color,
           messageId: msgId,
           approvalId,
-          title: 'Sales Outbound asks',
-          body: 'Send 5 warm follow-up emails?',
+          title: eyebrow,
+          body: title,
           timestamp: Date.now(),
         };
 
@@ -1257,8 +1467,8 @@ export const useGrokBotStore = create<GrokBotStore>((set, get) => {
           botId: targetBotId,
           messageId: msgId,
           approvalId,
-          title: 'Sales Outbound asks · Send 5 warm follow-up emails?',
-          body: 'Tap to jump directly to the approval card.',
+          title: `${eyebrow} · ${title}`,
+          body: isZh ? '点击即可直达对应审批卡片。' : 'Tap to jump directly to the approval card.',
           timestamp: nowLabel,
           kind: 'approval',
           read: false,
@@ -1273,7 +1483,7 @@ export const useGrokBotStore = create<GrokBotStore>((set, get) => {
                   status: 'needs_approval',
                   unreadCount: b.unreadCount + 1,
                   lastActivityAt: nowLabel,
-                  lastPreview: 'Needs OK · Send 5 warm follow-up emails?',
+                  lastPreview: isZh ? `待审批 · ${title}` : `Needs OK · ${title}`,
                 }
               : b
           ),
@@ -1298,8 +1508,8 @@ export const useGrokBotStore = create<GrokBotStore>((set, get) => {
             scene: 'zendesk',
             url: 'https://acme.zendesk.com/agent/tickets/4821',
             inControl: true,
-            statusText: 'Waiting for SSO / 2FA confirmation',
-            agentCursor: { x: 54, y: 44, clicking: false, actor: 'you', label: 'You' },
+            statusText: isZh ? '等待 SSO / 二次验证确认' : 'Waiting for SSO / 2FA confirmation',
+            agentCursor: { x: 54, y: 44, clicking: false, actor: 'you', label: isZh ? '你' : 'You' },
           },
         }));
         return;
@@ -1307,7 +1517,9 @@ export const useGrokBotStore = create<GrokBotStore>((set, get) => {
 
       if (scenario === 'teach_task') {
         get().startTeachTask('data-bot');
-        get().recordTeachStep('Filtered cohort to last 7 days (UTC)');
+        get().recordTeachStep(
+          isZh ? '已筛选最近 7 天（UTC）用户群组' : 'Filtered cohort to last 7 days (UTC)'
+        );
         return;
       }
 
@@ -1320,13 +1532,21 @@ export const useGrokBotStore = create<GrokBotStore>((set, get) => {
           id: createId('msg-pro'),
           botId: targetBotId,
           kind: 'proactive',
-          text: 'Proactive check-in · 3 receipts uploaded since 8 AM',
+          text: isZh
+            ? '主动跟进 · 早 8 点后已上传 3 张收据'
+            : 'Proactive check-in · 3 receipts uploaded since 8 AM',
           timestamp: nowLabel,
-          proactiveItems: [
-            { id: createId('pr'), label: 'Northwind Studio · #INV-412', checked: true },
-            { id: createId('pr'), label: 'Helios Freight · #INV-419', checked: true },
-            { id: createId('pr'), label: 'Marlow & Co · pending PDF', checked: false },
-          ],
+          proactiveItems: isZh
+            ? [
+                { id: createId('pr'), label: 'Northwind Studio · #INV-412', checked: true },
+                { id: createId('pr'), label: 'Helios Freight · #INV-419', checked: true },
+                { id: createId('pr'), label: 'Marlow & Co · 待补 PDF', checked: false },
+              ]
+            : [
+                { id: createId('pr'), label: 'Northwind Studio · #INV-412', checked: true },
+                { id: createId('pr'), label: 'Helios Freight · #INV-419', checked: true },
+                { id: createId('pr'), label: 'Marlow & Co · pending PDF', checked: false },
+              ],
         };
 
         const pushBanner: PushBannerEvent = {
@@ -1336,8 +1556,10 @@ export const useGrokBotStore = create<GrokBotStore>((set, get) => {
           botShape: bot.shape,
           botColor: bot.color,
           messageId: pingMsg.id,
-          title: 'Expense Bot · Proactive update',
-          body: '3 receipts matched automatically · 1 still missing.',
+          title: isZh ? 'Expense Bot · 主动动态' : 'Expense Bot · Proactive update',
+          body: isZh
+            ? '已自动匹配 3 张收据 · 仍有 1 张缺失。'
+            : '3 receipts matched automatically · 1 still missing.',
           timestamp: Date.now(),
         };
 
@@ -1348,7 +1570,9 @@ export const useGrokBotStore = create<GrokBotStore>((set, get) => {
                   ...b,
                   unreadCount: b.unreadCount + 1,
                   lastActivityAt: nowLabel,
-                  lastPreview: 'Proactive check-in · 3 receipts uploaded',
+                  lastPreview: isZh
+                    ? '主动跟进 · 已上传 3 张收据'
+                    : 'Proactive check-in · 3 receipts uploaded',
                 }
               : b
           ),
@@ -1365,6 +1589,7 @@ export const useGrokBotStore = create<GrokBotStore>((set, get) => {
       clearAllScheduledTimers();
       stopTeachInterval();
       const fresh = createInitialWorkspaceState();
+      applyDocumentLang(fresh.locale);
       commit(
         () => ({
           ...fresh,
@@ -1384,12 +1609,17 @@ export function initCrossTabSync(): () => void {
   }
   listenersBound = true;
 
+  applyDocumentLang(useGrokBotStore.getState().locale);
+
   const applyRemoteSnapshot = (snapshot: WorkspaceSnapshot) => {
     if (!isValidSnapshot(snapshot)) return;
+    const nextLocale = normalizeLocale((snapshot as Partial<WorkspaceSnapshot>).locale);
+    applyDocumentLang(nextLocale);
     isApplyingRemoteSync = true;
     try {
       useGrokBotStore.setState((state) => ({
         ...snapshot,
+        locale: nextLocale,
         resolvedTheme: resolveThemeValue(snapshot.themePreference),
         syncPulseAt: Date.now(),
         highlightedApprovalId: state.highlightedApprovalId,

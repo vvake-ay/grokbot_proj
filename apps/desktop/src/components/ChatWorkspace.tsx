@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, Copy, Link2, Monitor, ScanEye, Users } from 'lucide-react';
 import { BotAvatar, PillButton, StatusSpinner } from '@grok-bot/design-system';
-import type { ApprovalRuleChoice, Bot, Message } from '@grok-bot/core';
+import { useLocale, type ApprovalRuleChoice, type Bot, type Message } from '@grok-bot/core';
 import { MessageBubble } from './MessageBubble';
 import { Composer, type ComposerHandle } from './Composer';
 
@@ -40,6 +40,7 @@ export function ChatWorkspace({
   onTriggerApprovalDemo,
   onToast,
 }: ChatWorkspaceProps) {
+  const { tx, localize } = useLocale();
   const [shareOpen, setShareOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [shareRole, setShareRole] = useState<'collaborator' | 'viewer'>('collaborator');
@@ -67,7 +68,7 @@ export function ChatWorkspace({
   const handleCopyLink = () => {
     navigator.clipboard?.writeText(`https://grok.com/bot/${activeBot.id}`).catch(() => {});
     setCopied(true);
-    onToast('已复制对话分享链接');
+    onToast(tx('已复制对话分享链接', 'Share link copied'));
     setTimeout(() => setCopied(false), 1800);
   };
 
@@ -89,7 +90,7 @@ export function ChatWorkspace({
           type="button"
           onClick={onOpenDetails}
           className="grok-title-glass flex items-center gap-2 rounded-full pl-2 pr-3.5 h-[34px] shrink min-w-0 max-w-full transition-transform active:scale-[0.97] cursor-pointer"
-          title="查看 Bot 详情、记忆、定时任务与审计"
+          title={tx('查看 Bot 详情、记忆、定时任务与审计', 'View Bot details, memory, routines & audit log')}
         >
           <BotAvatar
             shape={activeBot.shape}
@@ -113,7 +114,7 @@ export function ChatWorkspace({
               size="sm"
               onClick={() => setShareOpen((prev) => !prev)}
             >
-              Share
+              {tx('分享', 'Share')}
             </PillButton>
 
             {shareOpen && (
@@ -127,7 +128,7 @@ export function ChatWorkspace({
                 <div className="flex items-center gap-2 mb-2.5">
                   <Users className="w-3.5 h-3.5" style={{ color: 'var(--grok-bot-text-secondary)' }} />
                   <span className="text-[13px] font-semibold" style={{ color: 'var(--grok-bot-text-primary)' }}>
-                    Share {activeBot.name}
+                    {tx(`分享 ${activeBot.name}`, `Share ${activeBot.name}`)}
                   </span>
                 </div>
 
@@ -150,15 +151,19 @@ export function ChatWorkspace({
                         boxShadow: shareRole === role ? '0 1px 2px rgba(0,0,0,0.06)' : 'none',
                       }}
                     >
-                      {role === 'collaborator' ? 'Collaborator' : 'Viewer'}
+                      {role === 'collaborator'
+                        ? tx('协作者', 'Collaborator')
+                        : tx('仅查看', 'Viewer')}
                     </button>
                   ))}
                 </div>
 
                 <div className="flex items-center justify-between text-[12px] mb-3" style={{ color: 'var(--grok-bot-text-secondary)' }}>
-                  <span>Workspace team</span>
+                  <span>{tx('工作区团队', 'Workspace team')}</span>
                   <span className="font-medium" style={{ color: 'var(--grok-bot-text-primary)' }}>
-                    {shareRole === 'collaborator' ? 'Can run & approve' : 'Read-only'}
+                    {shareRole === 'collaborator'
+                      ? tx('可运行与审批', 'Can run & approve')
+                      : tx('只读', 'Read-only')}
                   </span>
                 </div>
 
@@ -172,7 +177,7 @@ export function ChatWorkspace({
                   }}
                 >
                   {copied ? <Check className="w-3.5 h-3.5" /> : <Link2 className="w-3.5 h-3.5" />}
-                  <span>{copied ? 'Link copied' : 'Copy invite link'}</span>
+                  <span>{copied ? tx('链接已复制', 'Link copied') : tx('复制邀请链接', 'Copy invite link')}</span>
                 </button>
                 <div className="mt-2 flex items-center justify-center gap-1 text-[11px]" style={{ color: 'var(--grok-bot-text-tertiary)' }}>
                   <Copy className="w-3 h-3" />
@@ -190,8 +195,8 @@ export function ChatWorkspace({
               backgroundColor: 'transparent',
               color: 'var(--grok-bot-text-secondary)',
             }}
-            title="Point & Chat 屏幕选区 (⌥Space)"
-            aria-label="Point & Chat 屏幕选区"
+            title={tx('圈选对话屏幕选区 (⌥Space)', 'Point & Chat screen selection (⌥Space)')}
+            aria-label={tx('圈选对话屏幕选区', 'Point & Chat screen selection')}
             onMouseEnter={(e) => {
               e.currentTarget.style.backgroundColor = 'var(--grok-bot-bg-hover)';
               e.currentTarget.style.color = 'var(--grok-bot-text-primary)';
@@ -212,8 +217,12 @@ export function ChatWorkspace({
               backgroundColor: cloudOpen ? 'var(--grok-bot-bg-active)' : 'transparent',
               color: cloudOpen ? 'var(--grok-bot-text-primary)' : 'var(--grok-bot-text-secondary)',
             }}
-            title={cloudOpen ? '隐藏 Cloud Computer' : '打开 Cloud Computer'}
-            aria-label="切换 Cloud Computer 检视器"
+            title={
+              cloudOpen
+                ? tx('隐藏云端电脑', 'Hide Cloud Computer')
+                : tx('打开云端电脑', 'Open Cloud Computer')
+            }
+            aria-label={tx('切换云端电脑检视器', 'Toggle Cloud Computer panel')}
           >
             <Monitor className="w-4 h-4" strokeWidth={1.75} />
             {isWorking && (
@@ -236,7 +245,7 @@ export function ChatWorkspace({
             <div className="py-24 flex flex-col items-center justify-center gap-3 text-center">
               <BotAvatar shape={activeBot.shape} color={activeBot.color} size={44} />
               <p className="text-[13.5px]" style={{ color: 'var(--grok-bot-text-secondary)' }}>
-                Start a thread with {activeBot.name}
+                {tx(`开始与 ${activeBot.name} 的新对话`, `Start a thread with ${activeBot.name}`)}
               </p>
             </div>
           ) : (
@@ -269,7 +278,7 @@ export function ChatWorkspace({
                 className="text-[13px] font-medium animate-breathe"
                 style={{ color: 'var(--grok-bot-text-tertiary)' }}
               >
-                {activeBot.workingLabel || 'Drafting'}
+                {activeBot.workingLabel ? localize(activeBot.workingLabel) : tx('起草中', 'Drafting')}
               </span>
             </div>
           )}

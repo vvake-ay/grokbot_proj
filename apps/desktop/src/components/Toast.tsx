@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check, Info } from 'lucide-react';
+import { useLocale } from '@grok-bot/core';
 import { GROK_EASE_OUT } from '@grok-bot/design-system';
 
 export interface ToastMessage {
@@ -13,6 +14,7 @@ export interface ToastProps {
 }
 
 export function Toast({ toast }: ToastProps) {
+  const { localize } = useLocale();
   return (
     <div className="pointer-events-none fixed bottom-5 left-1/2 -translate-x-1/2 z-[120]">
       <AnimatePresence>
@@ -34,7 +36,7 @@ export function Toast({ toast }: ToastProps) {
             ) : (
               <Info className="w-3.5 h-3.5 shrink-0 opacity-70" />
             )}
-            <span>{toast.text}</span>
+            <span>{localize(toast.text)}</span>
           </motion.div>
         )}
       </AnimatePresence>

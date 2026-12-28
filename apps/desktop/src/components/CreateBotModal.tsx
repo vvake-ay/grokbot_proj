@@ -9,7 +9,7 @@ import {
   PillButton,
   ToggleSwitch,
 } from '@grok-bot/design-system';
-import type { BotShapeId, CreateBotInput } from '@grok-bot/core';
+import { useLocale, type BotShapeId, type CreateBotInput } from '@grok-bot/core';
 
 export interface CreateBotModalProps {
   open: boolean;
@@ -18,6 +18,7 @@ export interface CreateBotModalProps {
 }
 
 export function CreateBotModal({ open, onClose, onCreate }: CreateBotModalProps) {
+  const { tx } = useLocale();
   const paletteValues = Object.values(BOT_COLOR_PALETTE);
   const [name, setName] = useState('');
   const [role, setRole] = useState('');
@@ -32,8 +33,10 @@ export function CreateBotModal({ open, onClose, onCreate }: CreateBotModalProps)
     if (!trimmedName) return;
     onCreate({
       name: trimmedName,
-      role: role.trim() || 'Workspace assistant',
-      description: description.trim() || `Helps with ${trimmedName.toLowerCase()} workflows.`,
+      role: role.trim() || tx('工作区助手', 'Workspace assistant'),
+      description:
+        description.trim() ||
+        tx(`协助处理 ${trimmedName} 相关工作流。`, `Helps with ${trimmedName.toLowerCase()} workflows.`),
       shape,
       color,
       pinned,
@@ -71,13 +74,14 @@ export function CreateBotModal({ open, onClose, onCreate }: CreateBotModalProps)
           >
             <div className="flex items-center justify-between">
               <h2 className="text-[16px] font-semibold" style={{ color: 'var(--grok-bot-text-primary)' }}>
-                New Bot
+                {tx('新建 Bot', 'New Bot')}
               </h2>
               <button
                 type="button"
                 onClick={onClose}
                 className="w-7 h-7 rounded-full flex items-center justify-center cursor-pointer"
                 style={{ color: 'var(--grok-bot-text-secondary)' }}
+                aria-label={tx('关闭', 'Close')}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -97,7 +101,7 @@ export function CreateBotModal({ open, onClose, onCreate }: CreateBotModalProps)
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Bot name (e.g. Ops Bot)"
+                  placeholder={tx('Bot 名称（如 Ops Bot）', 'Bot name (e.g. Ops Bot)')}
                   className="w-full rounded-xl px-3 py-2 text-[13.5px] outline-none"
                   style={{
                     backgroundColor: 'var(--grok-bot-bg-card)',
@@ -109,7 +113,7 @@ export function CreateBotModal({ open, onClose, onCreate }: CreateBotModalProps)
                   type="text"
                   value={role}
                   onChange={(e) => setRole(e.target.value)}
-                  placeholder="Role (e.g. Incident triage)"
+                  placeholder={tx('职责角色（如 故障分诊）', 'Role (e.g. Incident triage)')}
                   className="w-full rounded-xl px-3 py-1.5 text-[12.5px] outline-none"
                   style={{
                     backgroundColor: 'var(--grok-bot-bg-card)',
@@ -124,7 +128,7 @@ export function CreateBotModal({ open, onClose, onCreate }: CreateBotModalProps)
               rows={2}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="What should this Bot focus on?"
+              placeholder={tx('这个 Bot 应该专注于哪些工作？', 'What should this Bot focus on?')}
               className="w-full resize-none rounded-xl px-3 py-2 text-[12.5px] outline-none"
               style={{
                 backgroundColor: 'var(--grok-bot-bg-card)',
@@ -136,7 +140,7 @@ export function CreateBotModal({ open, onClose, onCreate }: CreateBotModalProps)
             {/* 形状选择 */}
             <div>
               <div className="text-[11.5px] font-medium mb-2" style={{ color: 'var(--grok-bot-text-secondary)' }}>
-                Shape
+                {tx('形状', 'Shape')}
               </div>
               <div className="grid grid-cols-6 gap-1.5">
                 {BOT_SHAPE_IDS.map((sId) => (
@@ -162,7 +166,7 @@ export function CreateBotModal({ open, onClose, onCreate }: CreateBotModalProps)
             {/* 色板选择 */}
             <div>
               <div className="text-[11.5px] font-medium mb-2" style={{ color: 'var(--grok-bot-text-secondary)' }}>
-                Color
+                {tx('颜色', 'Color')}
               </div>
               <div className="flex flex-wrap gap-2">
                 {paletteValues.map((c) => (
@@ -178,7 +182,7 @@ export function CreateBotModal({ open, onClose, onCreate }: CreateBotModalProps)
                           ? '0 0 0 2px var(--grok-bot-bg-elevated), 0 0 0 3.5px var(--grok-bot-text-primary)'
                           : 'none',
                     }}
-                    aria-label={`选择颜色 ${c}`}
+                    aria-label={tx(`选择颜色 ${c}`, `Select color ${c}`)}
                   />
                 ))}
               </div>
@@ -187,17 +191,17 @@ export function CreateBotModal({ open, onClose, onCreate }: CreateBotModalProps)
             {/* 置顶开关 */}
             <div className="flex items-center justify-between pt-1">
               <span className="text-[13px]" style={{ color: 'var(--grok-bot-text-secondary)' }}>
-                Pin to top grid
+                {tx('置顶到顶部网格', 'Pin to top grid')}
               </span>
-              <ToggleSwitch size="sm" checked={pinned} onChange={setPinned} aria-label="置顶" />
+              <ToggleSwitch size="sm" checked={pinned} onChange={setPinned} aria-label={tx('置顶', 'Pin')} />
             </div>
 
             <div className="flex items-center justify-end gap-2 pt-2">
               <PillButton variant="ghost" size="sm" onClick={onClose}>
-                Cancel
+                {tx('取消', 'Cancel')}
               </PillButton>
               <PillButton type="submit" variant="primary" size="sm" disabled={!name.trim()}>
-                Create Bot
+                {tx('创建 Bot', 'Create Bot')}
               </PillButton>
             </div>
           </motion.form>

@@ -16,7 +16,13 @@ import {
   PillButton,
   ToggleSwitch,
 } from '@grok-bot/design-system';
-import type { AuditLogEntry, Bot, RoutineItem } from '@grok-bot/core';
+import {
+  useLocale,
+  type AuditLogEntry,
+  type Bot,
+  type RoutineItem,
+} from '@grok-bot/core';
+import { formatAuditStatus, formatSkillSource } from '../utils/format';
 
 export type DetailsTab = 'overview' | 'routines' | 'audit';
 
@@ -33,7 +39,10 @@ export interface BotDetailsDrawerProps {
   onToast: (text: string) => void;
 }
 
-const WEEK_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const WEEK_DAYS_EN = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const WEEK_DAYS_ZH = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+// dayIndices in seedData follow 0=Sun..6=Sat; map display order Mon..Sun to dayIndex
+const DISPLAY_DAY_INDICES = [1, 2, 3, 4, 5, 6, 0];
 
 export function BotDetailsDrawer({
   open,
@@ -47,8 +56,10 @@ export function BotDetailsDrawer({
   onRunRoutineNow,
   onToast,
 }: BotDetailsDrawerProps) {
+  const { locale, isZh, tx, localize } = useLocale();
   const [tab, setTab] = useState<DetailsTab>(initialTab);
   const [logChannel, setLogChannel] = useState<'action' | 'audit'>('action');
+  const weekDays = isZh ? WEEK_DAYS_ZH : WEEK_DAYS_EN;
 
   useEffect(() => {
     if (open) {
@@ -101,7 +112,7 @@ export function BotDetailsDrawer({
                     {bot.name}
                   </div>
                   <div className="text-[12px] truncate" style={{ color: 'var(--grok-bot-text-secondary)' }}>
-                    {bot.role}
+                    {localize(bot.role)}
                   </div>
                 </div>
               </div>
@@ -112,7 +123,7 @@ export function BotDetailsDrawer({
                 style={{ color: 'var(--grok-bot-text-secondary)' }}
                 onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'var(--grok-bot-bg-hover)')}
                 onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
-                aria-label="关闭抽屉"
+                aria-label={tx('关闭抽屉', 'Close drawer')}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -122,9 +133,9 @@ export function BotDetailsDrawer({
             <div className="flex items-center gap-1 px-5 py-2.5 shrink-0" style={{ borderBottom: '0.5px solid var(--grok-bot-border-default)' }}>
               {(
                 [
-                  { id: 'overview', label: 'Overview & Memory', icon: Brain },
-                  { id: 'routines', label: 'Routines', icon: CalendarClock },
-                  { id: 'audit', label: 'Audit & Actions', icon: Activity },
+                  { id: 'overview', label: tx('概览与记忆', 'Overview & Memory'), icon: Brain },
+                  { id: 'routines', label: tx('定时任务', 'Routines'), icon: CalendarClock },
+                  { id: 'audit', label: tx('审计与操作', 'Audit & Actions'), icon: Activity },
                 ] as const
               ).map((item) => {
                 const Icon = item.icon;
@@ -154,11 +165,11 @@ export function BotDetailsDrawer({
                 <div className="flex flex-col gap-6">
                   <div>
                     <p className="text-[13px] leading-relaxed" style={{ color: 'var(--grok-bot-text-secondary)' }}>
-                      {bot.description}
+                      {localize(bot.description)}
                     </p>
                     {bot.originTag && (
                       <div className="mt-2 text-[11.5px]" style={{ color: 'var(--grok-bot-text-tertiary)' }}>
-                        {bot.originTag}
+                        {localize(bot.originTag)}
                       </div>
                     )}
                   </div>
@@ -166,11 +177,11 @@ export function BotDetailsDrawer({
                   {/* 记忆条目 */}
                   <div>
                     <div className="text-[12px] font-semibold mb-2.5" style={{ color: 'var(--grok-bot-text-primary)' }}>
-                      Memory ({bot.memoryNotes.length})
+                      {tx(`记忆 (${bot.memoryNotes.length})`, `Memory (${bot.memoryNotes.length})`)}
                     </div>
                     {bot.memoryNotes.length === 0 ? (
                       <p className="text-[12.5px]" style={{ color: 'var(--grok-bot-text-tertiary)' }}>
-                        No saved memory notes yet.
+                        {tx('暂无已保存的记忆条目。', 'No saved memory notes yet.')}
                       </p>
                     ) : (
                       <div className="flex flex-col gap-2">
@@ -183,16 +194,16 @@ export function BotDetailsDrawer({
                               color: 'var(--grok-bot-text-primary)',
                             }}
                           >
-                            <span>{note}</span>
+                            <span>{localize(note)}</span>
                             <button
                               type="button"
                               onClick={() => {
                                 onClearMemory(bot.id, idx);
-                                onToast('已移除记忆条目');
+                                onToast(tx('已移除记忆条目', 'Memory note removed'));
                               }}
                               className="opacity-0 group-hover:opacity-100 p-1 rounded-md transition-opacity cursor-pointer shrink-0"
                               style={{ color: 'var(--grok-bot-text-danger)' }}
-                              title="移除此条记忆"
+                              title={tx('移除此条记忆', 'Remove memory note')}
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -205,7 +216,7 @@ export function BotDetailsDrawer({
                   {/* 技能库 */}
                   <div>
                     <div className="text-[12px] font-semibold mb-2.5" style={{ color: 'var(--grok-bot-text-primary)' }}>
-                      Skills ({bot.skills.length})
+                      {tx(`技能 (${bot.skills.length})`, `Skills (${bot.skills.length})`)}
                     </div>
                     <div className="flex flex-col gap-2">
                       {bot.skills.map((skill) => (
@@ -221,7 +232,7 @@ export function BotDetailsDrawer({
                             <div className="flex items-center gap-1.5 min-w-0">
                               <Sparkles className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--grok-bot-text-accent)' }} />
                               <span className="text-[13px] font-medium truncate" style={{ color: 'var(--grok-bot-text-primary)' }}>
-                                {skill.title}
+                                {localize(skill.title)}
                               </span>
                             </div>
                             <span
@@ -231,15 +242,15 @@ export function BotDetailsDrawer({
                                 color: 'var(--grok-bot-text-secondary)',
                               }}
                             >
-                              {skill.source}
+                              {formatSkillSource(skill.source, locale)}
                             </span>
                           </div>
                           <p className="mt-1 text-[12px]" style={{ color: 'var(--grok-bot-text-secondary)' }}>
-                            {skill.description}
+                            {localize(skill.description)}
                           </p>
                           <ol className="mt-2 pl-4 list-decimal text-[11.5px] flex flex-col gap-0.5" style={{ color: 'var(--grok-bot-text-tertiary)' }}>
                             {skill.steps.map((st, idx) => (
-                              <li key={idx}>{st}</li>
+                              <li key={idx}>{localize(st)}</li>
                             ))}
                           </ol>
                         </div>
@@ -261,10 +272,11 @@ export function BotDetailsDrawer({
                     }}
                   >
                     <div className="text-[11.5px] font-medium mb-2.5" style={{ color: 'var(--grok-bot-text-secondary)' }}>
-                      Weekly schedule
+                      {tx('每周排程', 'Weekly schedule')}
                     </div>
                     <div className="grid grid-cols-7 gap-1">
-                      {WEEK_DAYS.map((day, dIdx) => {
+                      {weekDays.map((day, idx) => {
+                        const dIdx = DISPLAY_DAY_INDICES[idx];
                         const scheduled = displayRoutines.filter((r) => r.enabled && r.dayIndices.includes(dIdx));
                         return (
                           <div key={day} className="flex flex-col items-center gap-1.5">
@@ -323,24 +335,25 @@ export function BotDetailsDrawer({
                                 }}
                               />
                               <span className="text-[13px] font-semibold truncate" style={{ color: 'var(--grok-bot-text-primary)' }}>
-                                {r.title}
+                                {localize(r.title)}
                               </span>
                             </div>
                             <div className="text-[12px] mt-0.5" style={{ color: 'var(--grok-bot-text-secondary)' }}>
-                              {r.scheduleLabel} · {r.skillName}
+                              {localize(r.scheduleLabel)} · {localize(r.skillName)}
                             </div>
                           </div>
                           <ToggleSwitch
                             size="sm"
                             checked={r.enabled}
                             onChange={() => onToggleRoutine(r.id)}
-                            aria-label={`切换 ${r.title}`}
+                            aria-label={tx(`切换 ${localize(r.title)}`, `Toggle ${r.title}`)}
                           />
                         </div>
 
                         <div className="flex items-center justify-between mt-3 pt-2.5 text-[11.5px]" style={{ borderTop: '0.5px solid var(--grok-bot-border-default)' }}>
                           <span style={{ color: 'var(--grok-bot-text-tertiary)' }}>
-                            Next: {r.nextRunAt}
+                            {tx('下次：', 'Next: ')}
+                            {localize(r.nextRunAt)}
                           </span>
                           <PillButton
                             size="xs"
@@ -348,10 +361,10 @@ export function BotDetailsDrawer({
                             icon={<Play className="w-2.5 h-2.5" />}
                             onClick={() => {
                               onRunRoutineNow(r.id);
-                              onToast(`已立即触发 Routine：${r.title}`);
+                              onToast(tx(`已立即触发定时任务：${localize(r.title)}`, `Triggered routine: ${r.title}`));
                             }}
                           >
-                            Run now
+                            {tx('立即运行', 'Run now')}
                           </PillButton>
                         </div>
                       </div>
@@ -379,7 +392,9 @@ export function BotDetailsDrawer({
                             color: logChannel === ch ? 'var(--grok-bot-text-primary)' : 'var(--grok-bot-text-secondary)',
                           }}
                         >
-                          {ch === 'action' ? 'Action Recording' : 'Audit Log'}
+                          {ch === 'action'
+                            ? tx('操作录制', 'Action Recording')
+                            : tx('审计日志', 'Audit Log')}
                         </button>
                       ))}
                     </div>
@@ -388,9 +403,16 @@ export function BotDetailsDrawer({
                       size="xs"
                       variant="secondary"
                       icon={<Download className="w-3 h-3" />}
-                      onClick={() => onToast(`已模拟导出 ${logChannel}-logs.csv`)}
+                      onClick={() =>
+                        onToast(
+                          tx(
+                            `已模拟导出 ${logChannel}-logs.csv`,
+                            `Exported ${logChannel}-logs.csv (demo)`
+                          )
+                        )
+                      }
                     >
-                      Export CSV
+                      {tx('导出 CSV', 'Export CSV')}
                     </PillButton>
                   </div>
 
@@ -406,17 +428,17 @@ export function BotDetailsDrawer({
                       >
                         <div className="flex items-center justify-between gap-2 text-[11.5px]">
                           <span className="font-mono font-medium" style={{ color: 'var(--grok-bot-text-primary)' }}>
-                            {log.action}
+                            {localize(log.action)}
                           </span>
                           <span className="tabular-nums" style={{ color: 'var(--grok-bot-text-tertiary)' }}>
-                            {log.timestamp}
+                            {localize(log.timestamp)}
                           </span>
                         </div>
                         <p className="mt-1 text-[12px] leading-snug" style={{ color: 'var(--grok-bot-text-secondary)' }}>
-                          {log.detail}
+                          {localize(log.detail)}
                         </p>
                         <div className="mt-1.5 flex items-center justify-between text-[11px]">
-                          <span style={{ color: 'var(--grok-bot-text-tertiary)' }}>{log.actor}</span>
+                          <span style={{ color: 'var(--grok-bot-text-tertiary)' }}>{localize(log.actor)}</span>
                           <span
                             className="font-medium uppercase"
                             style={{
@@ -428,7 +450,7 @@ export function BotDetailsDrawer({
                                   : 'var(--grok-bot-text-danger)',
                             }}
                           >
-                            {log.status}
+                            {formatAuditStatus(log.status, locale)}
                           </span>
                         </div>
                       </div>

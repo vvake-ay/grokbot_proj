@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { BellOff, ChevronRight, Pin, PinOff, Plus, Search, Volume2, X } from 'lucide-react';
-import { useGrokBotStore, type Bot } from '@grok-bot/core';
+import { useGrokBotStore, useLocale, type Bot } from '@grok-bot/core';
 import { BotAvatar, GROK_SPRING_SWIPE } from '@grok-bot/design-system';
 import { ExploreBotsSheet } from './ExploreBotsSheet';
 
@@ -27,8 +27,10 @@ function SwipeableBotRow({
   isOpen,
   onOpenChange,
 }: SwipeableBotRowProps) {
+  const { tx, localize } = useLocale();
   const needsApproval = bot.status === 'needs_approval';
   const isWorking = bot.status === 'working';
+  const strippedPreview = localize(bot.lastPreview).replace(/^(?:Needs OK|待审批)\s*·\s*/i, '');
 
   return (
     <div className="relative overflow-hidden rounded-[12px]">
@@ -41,7 +43,11 @@ function SwipeableBotRow({
             onTogglePin();
             onOpenChange(false);
           }}
-          aria-label={bot.pinned ? `Unpin ${bot.name}` : `Pin ${bot.name}`}
+          aria-label={
+            bot.pinned
+              ? tx(`取消置顶 ${bot.name}`, `Unpin ${bot.name}`)
+              : tx(`置顶 ${bot.name}`, `Pin ${bot.name}`)
+          }
           className="press-scale-btn flex h-[48px] w-[52px] flex-col items-center justify-center gap-0.5 rounded-[10px] text-[10px] font-medium"
           style={{
             backgroundColor: 'var(--grok-bot-fill-emphasis)',
@@ -49,7 +55,7 @@ function SwipeableBotRow({
           }}
         >
           {bot.pinned ? <PinOff size={14} /> : <Pin size={14} />}
-          <span>{bot.pinned ? 'Unpin' : 'Pin'}</span>
+          <span>{bot.pinned ? tx('取消', 'Unpin') : tx('置顶', 'Pin')}</span>
         </button>
         <button
           type="button"
@@ -58,7 +64,11 @@ function SwipeableBotRow({
             onToggleMute();
             onOpenChange(false);
           }}
-          aria-label={bot.muted ? `Unmute ${bot.name}` : `Mute ${bot.name}`}
+          aria-label={
+            bot.muted
+              ? tx(`取消静音 ${bot.name}`, `Unmute ${bot.name}`)
+              : tx(`静音 ${bot.name}`, `Mute ${bot.name}`)
+          }
           className="press-scale-btn flex h-[48px] w-[52px] flex-col items-center justify-center gap-0.5 rounded-[10px] text-[10px] font-medium"
           style={{
             backgroundColor: 'var(--mobile-phone-control-bg)',
@@ -66,7 +76,7 @@ function SwipeableBotRow({
           }}
         >
           {bot.muted ? <Volume2 size={14} /> : <BellOff size={14} />}
-          <span>{bot.muted ? 'Unmute' : 'Mute'}</span>
+          <span>{bot.muted ? tx('响铃', 'Unmute') : tx('静音', 'Mute')}</span>
         </button>
       </div>
 
@@ -126,7 +136,7 @@ function SwipeableBotRow({
                 size={12}
                 strokeWidth={1.9}
                 style={{ color: 'var(--mobile-phone-muted)' }}
-                aria-label="Muted"
+                aria-label={tx('已静音', 'Muted')}
               />
             )}
           </div>
@@ -140,12 +150,12 @@ function SwipeableBotRow({
                   className="font-medium"
                   style={{ color: 'var(--grok-bot-text-warning)' }}
                 >
-                  Needs OK ·{' '}
+                  {tx('待审批 · ', 'Needs OK · ')}
                 </span>
-                <span>{bot.lastPreview.replace(/^Needs OK\s*·\s*/i, '')}</span>
+                <span>{strippedPreview}</span>
               </>
             ) : (
-              bot.lastPreview
+              localize(bot.lastPreview)
             )}
           </p>
         </div>
@@ -155,7 +165,7 @@ function SwipeableBotRow({
             className="tabular-nums text-[12px] leading-[14px]"
             style={{ color: 'var(--mobile-phone-muted)' }}
           >
-            {bot.lastActivityAt}
+            {localize(bot.lastActivityAt)}
           </span>
         </div>
       </motion.div>
@@ -164,6 +174,7 @@ function SwipeableBotRow({
 }
 
 export function BotsTab({ onSelectBot, onToast }: BotsTabProps) {
+  const { isZh, toggleLocale, tx, localize } = useLocale();
   const bots = useGrokBotStore((s) => s.bots);
   const sections = useGrokBotStore((s) => s.sections);
   const togglePinBot = useGrokBotStore((s) => s.togglePinBot);
@@ -187,9 +198,11 @@ export function BotsTab({ onSelectBot, onToast }: BotsTabProps) {
       (b) =>
         b.name.toLowerCase().includes(q) ||
         b.role.toLowerCase().includes(q) ||
-        b.lastPreview.toLowerCase().includes(q),
+        localize(b.role).toLowerCase().includes(q) ||
+        b.lastPreview.toLowerCase().includes(q) ||
+        localize(b.lastPreview).toLowerCase().includes(q),
     );
-  }, [bots, query]);
+  }, [bots, query, localize]);
 
   const pinnedBots = useMemo(
     () => filteredBots.filter((b) => b.pinned),
@@ -205,15 +218,15 @@ export function BotsTab({ onSelectBot, onToast }: BotsTabProps) {
     <div className="relative flex h-full w-full min-w-0 flex-col overflow-hidden">
       {/* 顶栏 */}
       <header className="flex shrink-0 items-center justify-between gap-2 px-4 pb-2.5 pt-2">
-        <div className="flex min-w-0 items-center gap-2.5">
+        <div className="flex min-w-0 items-center gap-2">
           <h1
-            className="text-[28px] font-[525] leading-[32px] tracking-[-0.015em]"
+            className="shrink-0 whitespace-nowrap text-[28px] font-[525] leading-[32px] tracking-[-0.015em]"
             style={{ color: 'var(--mobile-phone-text-primary)' }}
           >
-            Bots
+            {tx('助手', 'Bots')}
           </h1>
           <span
-            className="inline-flex h-[24px] shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[11.5px] font-medium"
+            className="inline-flex h-[24px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-[11.5px] font-medium"
             style={{
               backgroundColor: inControl
                 ? 'color-mix(in srgb, var(--grok-bot-text-warning) 14%, transparent)'
@@ -228,29 +241,46 @@ export function BotsTab({ onSelectBot, onToast }: BotsTabProps) {
             }}
           >
             <span
-              className={`h-[6px] w-[6px] rounded-full bg-current ${
+              className={`h-[6px] w-[6px] shrink-0 rounded-full bg-current ${
                 workingCount > 0 || inControl ? 'animate-breathe' : ''
               }`}
             />
             <span className="tabular-nums">
               {inControl
-                ? 'In control'
+                ? tx('人工接管中', 'In control')
                 : workingCount > 0
-                  ? `${workingCount} working`
-                  : 'Cloud online'}
+                  ? tx(`${workingCount} 个运行中`, `${workingCount} working`)
+                  : tx('云端在线', 'Cloud online')}
             </span>
           </span>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setExploreOpen(true)}
-          aria-label="Explore and add bot"
-          className="ios-glass press-scale-btn flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-full"
-          style={{ color: 'var(--mobile-phone-text-primary)' }}
-        >
-          <Plus size={18} strokeWidth={2} />
-        </button>
+        <div className="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              const nextEn = isZh;
+              toggleLocale();
+              onToast(nextEn ? 'Switched to English' : '已切换至简体中文');
+            }}
+            aria-label={tx('切换至英文', 'Switch to Chinese')}
+            title={tx('切换至英文', 'Switch to Chinese')}
+            className="ios-glass press-scale-btn flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-full text-[12px] font-semibold"
+            style={{ color: 'var(--mobile-phone-text-primary)' }}
+          >
+            {isZh ? 'EN' : '中'}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setExploreOpen(true)}
+            aria-label={tx('探索并添加助手', 'Explore and add bot')}
+            className="ios-glass press-scale-btn flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-full"
+            style={{ color: 'var(--mobile-phone-text-primary)' }}
+          >
+            <Plus size={18} strokeWidth={2} />
+          </button>
+        </div>
       </header>
 
       {/* 可滚动内容区 */}
@@ -273,14 +303,14 @@ export function BotsTab({ onSelectBot, onToast }: BotsTabProps) {
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search bots"
+              placeholder={tx('搜索助手', 'Search bots')}
               className="min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-[var(--mobile-phone-placeholder)]"
               style={{ color: 'var(--mobile-phone-text-primary)' }}
             />
             {query && (
               <button
                 type="button"
-                aria-label="Clear search"
+                aria-label={tx('清除搜索', 'Clear search')}
                 onClick={() => setQuery('')}
                 className="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full"
                 style={{
@@ -302,7 +332,7 @@ export function BotsTab({ onSelectBot, onToast }: BotsTabProps) {
                 className="text-[12px] font-medium tracking-[-0.005em]"
                 style={{ color: 'var(--mobile-phone-section-label)' }}
               >
-                Pinned
+                {tx('已置顶', 'Pinned')}
               </h2>
               <span
                 className="tabular-nums text-[11.5px]"
@@ -374,7 +404,7 @@ export function BotsTab({ onSelectBot, onToast }: BotsTabProps) {
                         transform: section.collapsed ? 'rotate(0deg)' : 'rotate(90deg)',
                       }}
                     />
-                    <span>{section.title}</span>
+                    <span>{localize(section.title)}</span>
                   </span>
                   <span
                     className="tabular-nums text-[11.5px]"
@@ -399,11 +429,19 @@ export function BotsTab({ onSelectBot, onToast }: BotsTabProps) {
                             onSelect={() => onSelectBot(bot.id)}
                             onTogglePin={() => {
                               togglePinBot(bot.id);
-                              onToast(bot.pinned ? `Unpinned ${bot.name}` : `Pinned ${bot.name}`);
+                              onToast(
+                                bot.pinned
+                                  ? tx(`已取消置顶 ${bot.name}`, `Unpinned ${bot.name}`)
+                                  : tx(`已置顶 ${bot.name}`, `Pinned ${bot.name}`),
+                              );
                             }}
                             onToggleMute={() => {
                               toggleMuteBot(bot.id);
-                              onToast(bot.muted ? `Unmuted ${bot.name}` : `Muted ${bot.name}`);
+                              onToast(
+                                bot.muted
+                                  ? tx(`已取消静音 ${bot.name}`, `Unmuted ${bot.name}`)
+                                  : tx(`已静音 ${bot.name}`, `Muted ${bot.name}`),
+                              );
                             }}
                           />
                           {idx < items.length - 1 && (
@@ -427,7 +465,7 @@ export function BotsTab({ onSelectBot, onToast }: BotsTabProps) {
                 className="text-[13.5px]"
                 style={{ color: 'var(--mobile-phone-muted)' }}
               >
-                No bots match “{query}”
+                {tx(`没有匹配“${query}”的助手`, `No bots match “${query}”`)}
               </p>
               <button
                 type="button"
@@ -438,7 +476,7 @@ export function BotsTab({ onSelectBot, onToast }: BotsTabProps) {
                   color: 'var(--grok-bot-text-primary)',
                 }}
               >
-                Reset search
+                {tx('重置搜索', 'Reset search')}
               </button>
             </div>
           )}
@@ -448,7 +486,7 @@ export function BotsTab({ onSelectBot, onToast }: BotsTabProps) {
           className="pt-5 text-center text-[11.5px]"
           style={{ color: 'var(--mobile-phone-muted)' }}
         >
-          Swipe a row left to pin or mute · Synced with desktop
+          {tx('左滑条目可置顶或静音 · 已与桌面端同步', 'Swipe a row left to pin or mute · Synced with desktop')}
         </p>
       </div>
 
@@ -456,7 +494,7 @@ export function BotsTab({ onSelectBot, onToast }: BotsTabProps) {
         open={exploreOpen}
         onClose={() => setExploreOpen(false)}
         onInstalled={(botId, botName) => {
-          onToast(`Added ${botName}`);
+          onToast(tx(`已添加 ${botName}`, `Added ${botName}`));
           onSelectBot(botId);
         }}
       />

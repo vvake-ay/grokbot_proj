@@ -11,7 +11,7 @@ import {
   Square,
 } from 'lucide-react';
 import { BotAvatar, WaveformBars } from '@grok-bot/design-system';
-import type { Bot } from '@grok-bot/core';
+import { useLocale, type Bot } from '@grok-bot/core';
 
 export interface ComposerHandle {
   focus: () => void;
@@ -29,15 +29,16 @@ export interface ComposerProps {
 }
 
 const TEAM_PEOPLE = [
-  { id: 'person-benji', label: 'Benji', sub: 'Web Engineering' },
-  { id: 'person-lena', label: 'Lena', sub: 'Press & Comms' },
-  { id: 'person-sam', label: 'Sam', sub: 'Product Lead' },
+  { id: 'person-benji', label: 'Benji', subZh: 'Web 工程', subEn: 'Web Engineering' },
+  { id: 'person-lena', label: 'Lena', subZh: '公关与传播', subEn: 'Press & Comms' },
+  { id: 'person-sam', label: 'Sam', subZh: '产品负责人', subEn: 'Product Lead' },
 ];
 
 export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
   { activeBot, allBots, onSend, onOpenPointChat, onTriggerApprovalDemo, onToast },
   ref
 ) {
+  const { tx, localize } = useLocale();
   const [value, setValue] = useState('');
   const [isRecording, setIsRecording] = useState(false);
   const [plusMenuOpen, setPlusMenuOpen] = useState(false);
@@ -52,19 +53,29 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
     ? activeBot.skills.map((s) => ({
         id: s.id,
         label: s.trigger || `/${s.title.toLowerCase().replace(/\s+/g, '-')}`,
-        title: s.title,
-        sub: s.description,
+        title: localize(s.title),
+        sub: localize(s.description),
       }))
     : [
-        { id: 'sk-def-1', label: '/sync-spec', title: 'Sync spec changes', sub: 'Update docs & notify team' },
-        { id: 'sk-def-2', label: '/summary', title: 'Quick summary', sub: 'Recap open action items' },
+        {
+          id: 'sk-def-1',
+          label: '/sync-spec',
+          title: tx('同步规格变更', 'Sync spec changes'),
+          sub: tx('更新文档并通知团队', 'Update docs & notify team'),
+        },
+        {
+          id: 'sk-def-2',
+          label: '/summary',
+          title: tx('快速摘要', 'Quick summary'),
+          sub: tx('汇总未完成行动项', 'Recap open action items'),
+        },
       ];
 
   const mentionItems = [
     ...TEAM_PEOPLE.map((p) => ({
       id: p.id,
       name: p.label,
-      sub: p.sub,
+      sub: tx(p.subZh, p.subEn),
       bot: null as Bot | null,
     })),
     ...allBots
@@ -72,7 +83,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
       .map((b) => ({
         id: b.id,
         name: b.name,
-        sub: b.role,
+        sub: localize(b.role),
         bot: b,
       })),
   ];
@@ -110,9 +121,12 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
       recordingTimerRef.current = null;
     }
     setIsRecording(false);
-    const sample = `Can you double-check the 40-hour spec with @Benji before 5 PM?`;
+    const sample = tx(
+      '能在 17:00 前和 @Benji 再核对一遍 40 小时续航规格吗？',
+      'Can you double-check the 40-hour spec with @Benji before 5 PM?'
+    );
     setValue((prev) => (prev ? `${prev} ${sample}` : sample));
-    onToast('已转写语音输入');
+    onToast(tx('已转写语音输入', 'Voice input transcribed'));
     textareaRef.current?.focus();
   };
 
@@ -246,7 +260,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
             }}
           >
             <div className="px-2.5 py-1 text-[11px] font-medium" style={{ color: 'var(--grok-bot-text-tertiary)' }}>
-              Skills
+              {tx('技能 (Skills)', 'Skills')}
             </div>
             {skills.map((item, idx) => (
               <button
@@ -288,7 +302,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
             }}
           >
             <div className="px-2.5 py-1 text-[11px] font-medium" style={{ color: 'var(--grok-bot-text-tertiary)' }}>
-              Mention teammate or Bot
+              {tx('提及协作者或 Bot', 'Mention teammate or Bot')}
             </div>
             <div className="max-h-56 overflow-y-auto grok-scrollbar">
               {mentionItems.map((item, idx) => (
@@ -349,8 +363,8 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
                 backgroundColor: plusMenuOpen ? 'var(--grok-bot-bg-active)' : 'var(--grok-bot-bg-card)',
                 color: 'var(--grok-bot-text-secondary)',
               }}
-              title="附件与快捷操作"
-              aria-label="附件与快捷操作"
+              title={tx('附件与快捷操作', 'Attachments & quick actions')}
+              aria-label={tx('附件与快捷操作', 'Attachments & quick actions')}
             >
               <Plus className={`w-4 h-4 transition-transform duration-150 ${plusMenuOpen ? 'rotate-45' : ''}`} />
             </button>
@@ -366,14 +380,14 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
                 {[
                   {
                     icon: Paperclip,
-                    label: '添加附件',
+                    label: tx('添加附件', 'Attach file'),
                     onClick: () => {
-                      onToast('已模拟附加 spec-v3.pdf');
+                      onToast(tx('已模拟附加 spec-v3.pdf', 'Attached spec-v3.pdf (demo)'));
                     },
                   },
                   {
                     icon: Sparkles,
-                    label: '技能列表 (/)',
+                    label: tx('技能列表 (/)', 'Skills (/)'),
                     onClick: () => {
                       handleChange(`${value}${value && !value.endsWith(' ') ? ' ' : ''}/`);
                       textareaRef.current?.focus();
@@ -381,7 +395,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
                   },
                   {
                     icon: AtSign,
-                    label: '提及协作 (@)',
+                    label: tx('提及协作 (@)', 'Mention (@)'),
                     onClick: () => {
                       handleChange(`${value}${value && !value.endsWith(' ') ? ' ' : ''}@`);
                       textareaRef.current?.focus();
@@ -389,12 +403,12 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
                   },
                   {
                     icon: ScanEye,
-                    label: 'Point & Chat 选区',
+                    label: tx('圈选对话选区', 'Point & Chat'),
                     onClick: onOpenPointChat,
                   },
                   {
                     icon: ShieldAlert,
-                    label: '模拟审批卡',
+                    label: tx('模拟审批卡', 'Simulate approval card'),
                     onClick: onTriggerApprovalDemo,
                   },
                 ].map((item) => {
@@ -436,7 +450,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
                   color="var(--grok-bot-text-danger)"
                 />
                 <span className="text-[13px] font-medium" style={{ color: 'var(--grok-bot-text-secondary)' }}>
-                  Listening… click stop to transcribe
+                  {tx('正在聆听… 点击停止即可转写', 'Listening… click stop to transcribe')}
                 </span>
               </div>
             ) : (
@@ -446,7 +460,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
                 value={value}
                 onChange={(e) => handleChange(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder={`Message ${activeBot.name}`}
+                placeholder={tx(`给 ${activeBot.name} 发消息`, `Message ${activeBot.name}`)}
                 className="w-full resize-none bg-transparent border-0 outline-none text-[14px] leading-[22px] tracking-[-0.01em] px-1 py-0.5 max-h-40 placeholder:text-[color:var(--grok-bot-text-tertiary)]"
                 style={{ color: 'var(--grok-bot-text-primary)' }}
               />
@@ -464,8 +478,20 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
                 : 'var(--grok-bot-fill-emphasis)',
               color: isRecording ? '#FFFFFF' : 'var(--grok-bot-bubble-user-ink)',
             }}
-            title={hasText && !isRecording ? '发送 (Enter)' : isRecording ? '停止录音' : '语音听写 (⌘D)'}
-            aria-label={hasText && !isRecording ? '发送' : isRecording ? '停止录音' : '语音听写'}
+            title={
+              hasText && !isRecording
+                ? tx('发送 (Enter)', 'Send (Enter)')
+                : isRecording
+                ? tx('停止录音', 'Stop recording')
+                : tx('语音听写 (⌘D)', 'Voice dictation (⌘D)')
+            }
+            aria-label={
+              hasText && !isRecording
+                ? tx('发送', 'Send')
+                : isRecording
+                ? tx('停止录音', 'Stop recording')
+                : tx('语音听写', 'Voice dictation')
+            }
           >
             {isRecording ? (
               <Square className="w-3 h-3 fill-current" />

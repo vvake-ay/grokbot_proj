@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Smartphone } from 'lucide-react';
-import { initCrossTabSync, useGrokBotStore } from '@grok-bot/core';
+import { initCrossTabSync, useGrokBotStore, useLocale } from '@grok-bot/core';
 import { DesktopApp } from '@grok-bot/desktop/App';
 import { MobileApp } from '@grok-bot/mobile/App';
 import { IPhoneFrame } from './components/IPhoneFrame';
@@ -22,6 +22,7 @@ function readViewportSize(): ViewportSize {
 }
 
 export function App() {
+  const { locale, tx } = useLocale();
   const resolvedTheme = useGrokBotStore((s) => s.resolvedTheme);
   const [mode, setMode] = useState<StudioViewMode>('split');
   const [showPhoneFrame, setShowPhoneFrame] = useState(true);
@@ -42,6 +43,13 @@ export function App() {
     root.classList.toggle('dark', resolvedTheme === 'dark');
     root.style.colorScheme = resolvedTheme;
   }, [resolvedTheme]);
+
+  // 同步文档语言属性与浏览器标题
+  useEffect(() => {
+    document.documentElement.lang = locale;
+    document.title =
+      locale === 'zh-CN' ? 'Grok Bot 1:1 复刻工作台' : 'Grok Bot 1:1 Studio';
+  }, [locale]);
 
   // 实时跟踪视口尺寸，确保 iPhone 样机在任意屏幕下等比缩放无溢出
   useEffect(() => {
@@ -102,7 +110,7 @@ export function App() {
           >
             {/* 左侧：完整桌面端窗口 */}
             <section
-              aria-label="桌面端工作台"
+              aria-label={tx('桌面端工作台', 'Desktop Workspace')}
               className={
                 isWideSplit
                   ? 'studio-desktop-shell h-full min-w-0 flex-1'
@@ -114,7 +122,7 @@ export function App() {
 
             {/* 右侧：真实比例 iPhone 16 Pro 实体样机框 */}
             <section
-              aria-label="手机端样机"
+              aria-label={tx('手机端样机', 'Mobile Preview')}
               className="flex shrink-0 items-center justify-center"
             >
               <IPhoneFrame
@@ -130,7 +138,10 @@ export function App() {
 
         {/* 模式 2：桌面端 1:1（全视口完整工作台） */}
         {mode === 'desktop' && (
-          <section aria-label="桌面端 1:1 视图" className="h-full w-full overflow-hidden">
+          <section
+            aria-label={tx('桌面端 1:1 视图', 'Desktop 1:1 View')}
+            className="h-full w-full overflow-hidden"
+          >
             <DesktopApp embedded showTrafficLights className="h-full w-full" />
           </section>
         )}
@@ -138,7 +149,7 @@ export function App() {
         {/* 模式 3：手机端 1:1（居中实体样机 / 纯净 390×844 视口） */}
         {mode === 'mobile' && (
           <section
-            aria-label="手机端 1:1 视图"
+            aria-label={tx('手机端 1:1 视图', 'Mobile 1:1 View')}
             className="relative flex h-full w-full items-center justify-center p-4"
           >
             <IPhoneFrame
@@ -162,7 +173,11 @@ export function App() {
               }}
             >
               <Smartphone className="h-3.5 w-3.5" strokeWidth={1.8} />
-              <span>{showPhoneFrame ? '纯净视口' : '带手机外框'}</span>
+              <span>
+                {showPhoneFrame
+                  ? tx('纯净视口', 'Clean View')
+                  : tx('带手机外框', 'Phone Frame')}
+              </span>
             </button>
           </section>
         )}

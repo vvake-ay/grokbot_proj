@@ -12,7 +12,7 @@ import {
   Volume2,
   X,
 } from 'lucide-react';
-import { useGrokBotStore, type Message } from '@grok-bot/core';
+import { useGrokBotStore, useLocale, type Message } from '@grok-bot/core';
 import {
   BotAvatar,
   GROK_SPRING_SHEET,
@@ -61,6 +61,7 @@ function RichMessageText({ text, isUser }: { text: string; isUser: boolean }) {
 }
 
 export function ChatView({ botId, onBack, onToast }: ChatViewProps) {
+  const { tx, localize } = useLocale();
   const bots = useGrokBotStore((s) => s.bots);
   const messagesByBot = useGrokBotStore((s) => s.messagesByBot);
   const cloud = useGrokBotStore((s) => s.cloudComputer);
@@ -130,7 +131,7 @@ export function ChatView({ botId, onBack, onToast }: ChatViewProps) {
             className="my-3 text-center text-[11.5px] font-medium"
             style={{ color: 'var(--mobile-phone-muted)' }}
           >
-            {msg.groupDivider}
+            {localize(msg.groupDivider)}
           </div>
         )}
 
@@ -143,7 +144,7 @@ export function ChatView({ botId, onBack, onToast }: ChatViewProps) {
                 color: 'var(--mobile-phone-muted)',
               }}
             >
-              {msg.text}
+              {localize(msg.text ?? '')}
             </span>
           </div>
         )}
@@ -158,7 +159,7 @@ export function ChatView({ botId, onBack, onToast }: ChatViewProps) {
                 color: 'var(--grok-bot-bubble-user-ink)',
               }}
             >
-              <RichMessageText text={msg.text ?? ''} isUser />
+              <RichMessageText text={localize(msg.text ?? '')} isUser />
               {msg.reactions && msg.reactions.length > 0 && (
                 <div className="absolute right-[10px] top-[calc(100%-7px)] flex gap-1">
                   {msg.reactions.map((r) => (
@@ -188,7 +189,7 @@ export function ChatView({ botId, onBack, onToast }: ChatViewProps) {
                 color: 'var(--mobile-phone-text)',
               }}
             >
-              <RichMessageText text={msg.text ?? ''} isUser={false} />
+              <RichMessageText text={localize(msg.text ?? '')} isUser={false} />
               {msg.reactions && msg.reactions.length > 0 && (
                 <div className="absolute left-[10px] top-[calc(100%-7px)] flex gap-1">
                   {msg.reactions.map((r) => (
@@ -217,7 +218,7 @@ export function ChatView({ botId, onBack, onToast }: ChatViewProps) {
                 color: 'var(--mobile-phone-text)',
               }}
             >
-              {msg.text && <p className="mb-2">{msg.text}</p>}
+              {msg.text && <p className="mb-2">{localize(msg.text)}</p>}
               <ul className="space-y-1.5">
                 {(msg.receiptItems ?? []).map((item) => (
                   <li key={item.id} className="flex items-start gap-2 text-[13px]">
@@ -231,8 +232,8 @@ export function ChatView({ botId, onBack, onToast }: ChatViewProps) {
                       <Check size={10} strokeWidth={3} />
                     </span>
                     <span className="min-w-0">
-                      <span className="font-medium">{item.label}</span>
-                      <span style={{ color: 'var(--mobile-phone-muted)' }}> → {item.detail}</span>
+                      <span className="font-medium">{localize(item.label)}</span>
+                      <span style={{ color: 'var(--mobile-phone-muted)' }}> → {localize(item.detail)}</span>
                     </span>
                   </li>
                 ))}
@@ -250,7 +251,7 @@ export function ChatView({ botId, onBack, onToast }: ChatViewProps) {
                 className="mb-2 text-[13px] font-medium"
                 style={{ color: 'var(--grok-bot-text-primary)' }}
               >
-                {msg.text}
+                {localize(msg.text ?? '')}
               </p>
               <ul className="space-y-1.5">
                 {(msg.proactiveItems ?? []).map((item) => (
@@ -267,7 +268,7 @@ export function ChatView({ botId, onBack, onToast }: ChatViewProps) {
                       {item.checked && <Check size={10} strokeWidth={3} />}
                     </span>
                     <span style={{ color: 'var(--grok-bot-text-secondary)' }}>
-                      {item.label}
+                      {localize(item.label)}
                     </span>
                   </li>
                 ))}
@@ -284,7 +285,7 @@ export function ChatView({ botId, onBack, onToast }: ChatViewProps) {
                   className="mb-2.5 text-[13.5px] font-medium leading-[19px]"
                   style={{ color: 'var(--grok-bot-text-primary)' }}
                 >
-                  {msg.choicePrompt}
+                  {localize(msg.choicePrompt)}
                 </p>
               )}
               <div className="flex flex-col gap-1.5">
@@ -322,14 +323,14 @@ export function ChatView({ botId, onBack, onToast }: ChatViewProps) {
                         className="block text-[13px] font-medium leading-[17px]"
                         style={{ color: 'var(--grok-bot-text-primary)' }}
                       >
-                        {opt.label}
+                        {localize(opt.label)}
                       </span>
                       {opt.description && (
                         <span
                           className="mt-0.5 block text-[11.5px] leading-[15px]"
                           style={{ color: 'var(--mobile-phone-muted)' }}
                         >
-                          {opt.description}
+                          {localize(opt.description)}
                         </span>
                       )}
                     </span>
@@ -353,13 +354,13 @@ export function ChatView({ botId, onBack, onToast }: ChatViewProps) {
                 className="text-[11px] font-medium"
                 style={{ color: 'var(--mobile-phone-muted)' }}
               >
-                {msg.screenContext.sourceApp} · {msg.screenContext.regionLabel}
+                {msg.screenContext.sourceApp} · {localize(msg.screenContext.regionLabel)}
               </div>
               <p
                 className="mt-1 text-[12.5px] leading-[17px]"
                 style={{ color: 'var(--grok-bot-text-primary)' }}
               >
-                {msg.screenContext.excerpt}
+                {localize(msg.screenContext.excerpt)}
               </p>
             </div>
           </div>
@@ -375,8 +376,14 @@ export function ChatView({ botId, onBack, onToast }: ChatViewProps) {
                 resolveApproval(bot.id, msg.id, decision, ruleChoice);
                 onToast(
                   decision === 'approve'
-                    ? `Approved · ${msg.approval?.title ?? ''}`
-                    : `Discarded · ${msg.approval?.title ?? ''}`,
+                    ? tx(
+                        `已批准 · ${localize(msg.approval?.title ?? '')}`,
+                        `Approved · ${msg.approval?.title ?? ''}`,
+                      )
+                    : tx(
+                        `已拒绝 · ${localize(msg.approval?.title ?? '')}`,
+                        `Discarded · ${msg.approval?.title ?? ''}`,
+                      ),
                 );
               }}
             />
@@ -441,7 +448,7 @@ export function ChatView({ botId, onBack, onToast }: ChatViewProps) {
         {/* 左侧 `<` 返回圆钮 */}
         <button
           type="button"
-          aria-label="Back to Bots"
+          aria-label={tx('返回助手列表', 'Back to Bots')}
           onClick={onBack}
           className="ios-glass press-scale-btn pointer-events-auto flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-full"
           style={{ color: 'var(--mobile-phone-text-primary)' }}
@@ -470,7 +477,7 @@ export function ChatView({ botId, onBack, onToast }: ChatViewProps) {
         {/* 右侧 Monitor 云电脑圆钮 */}
         <button
           type="button"
-          aria-label="Open Cloud Computer"
+          aria-label={tx('打开云端电脑', 'Open Cloud Computer')}
           onClick={() => setMobileCloudDetent('half')}
           className="ios-glass press-scale-btn pointer-events-auto relative flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-full"
           style={{ color: 'var(--mobile-phone-text-primary)' }}
@@ -518,8 +525,11 @@ export function ChatView({ botId, onBack, onToast }: ChatViewProps) {
               <span className="animate-breathe h-[6px] w-[6px] shrink-0 rounded-full bg-current" />
               <span className="truncate">
                 {cloud.inControl
-                  ? "You're in control · Tap to open"
-                  : `Working · ${bot.workingLabel ?? 'Cloud Computer'}`}
+                  ? tx('人工接管中 · 点击打开', "You're in control · Tap to open")
+                  : tx(
+                      `执行中 · ${localize(bot.workingLabel ?? 'Cloud Computer')}`,
+                      `Working · ${bot.workingLabel ?? 'Cloud Computer'}`,
+                    )}
               </span>
               <ChevronRight size={12} strokeWidth={2.2} className="shrink-0" />
             </button>
@@ -550,7 +560,13 @@ export function ChatView({ botId, onBack, onToast }: ChatViewProps) {
                 border: '0.5px solid var(--mobile-phone-bubble-border)',
               }}
             >
-              <TypingDots label={bot.workingLabel ?? 'Thinking'} />
+              <TypingDots
+                label={
+                  bot.workingLabel
+                    ? localize(bot.workingLabel)
+                    : tx('思考中', 'Thinking')
+                }
+              />
             </div>
           </div>
         )}
@@ -564,10 +580,17 @@ export function ChatView({ botId, onBack, onToast }: ChatViewProps) {
         onOpenCloud={() => setMobileCloudDetent('half')}
         onSend={(text, mentions) => sendMessage(bot.id, text, { mentions })}
         onTriggerApproval={() =>
-          sendMessage(bot.id, 'Draft and send the follow-up email batch', {
-            forceApproval: true,
-            approvalCategory: 'send',
-          })
+          sendMessage(
+            bot.id,
+            tx(
+              '起草并发送这批跟进邮件',
+              'Draft and send the follow-up email batch',
+            ),
+            {
+              forceApproval: true,
+              approvalCategory: 'send',
+            },
+          )
         }
       />
 
@@ -587,7 +610,7 @@ export function ChatView({ botId, onBack, onToast }: ChatViewProps) {
             <motion.section
               role="dialog"
               aria-modal="true"
-              aria-label={`${bot.name} details`}
+              aria-label={tx(`${bot.name} 详情`, `${bot.name} details`)}
               initial={{ y: '100%' }}
               animate={{ y: 0 }}
               exit={{ y: '100%' }}
@@ -616,13 +639,13 @@ export function ChatView({ botId, onBack, onToast }: ChatViewProps) {
                       {bot.name}
                     </h2>
                     <p className="truncate text-[12.5px]" style={{ color: 'var(--mobile-phone-muted)' }}>
-                      {bot.role}
+                      {localize(bot.role)}
                     </p>
                   </div>
                 </div>
                 <button
                   type="button"
-                  aria-label="Close"
+                  aria-label={tx('关闭', 'Close')}
                   onClick={() => setBotInfoOpen(false)}
                   className="press-scale-btn flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full"
                   style={{
@@ -640,7 +663,11 @@ export function ChatView({ botId, onBack, onToast }: ChatViewProps) {
                   type="button"
                   onClick={() => {
                     togglePinBot(bot.id);
-                    onToast(bot.pinned ? `Unpinned ${bot.name}` : `Pinned ${bot.name}`);
+                    onToast(
+                      bot.pinned
+                        ? tx(`已取消置顶 ${bot.name}`, `Unpinned ${bot.name}`)
+                        : tx(`已置顶 ${bot.name}`, `Pinned ${bot.name}`),
+                    );
                   }}
                   className="press-scale-btn flex h-[38px] items-center justify-center gap-1.5 rounded-full text-[13px] font-medium"
                   style={{
@@ -649,13 +676,17 @@ export function ChatView({ botId, onBack, onToast }: ChatViewProps) {
                   }}
                 >
                   {bot.pinned ? <PinOff size={14} /> : <Pin size={14} />}
-                  <span>{bot.pinned ? 'Unpin' : 'Pin'}</span>
+                  <span>{bot.pinned ? tx('取消置顶', 'Unpin') : tx('置顶', 'Pin')}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => {
                     toggleMuteBot(bot.id);
-                    onToast(bot.muted ? `Unmuted ${bot.name}` : `Muted ${bot.name}`);
+                    onToast(
+                      bot.muted
+                        ? tx(`已取消静音 ${bot.name}`, `Unmuted ${bot.name}`)
+                        : tx(`已静音 ${bot.name}`, `Muted ${bot.name}`),
+                    );
                   }}
                   className="press-scale-btn flex h-[38px] items-center justify-center gap-1.5 rounded-full text-[13px] font-medium"
                   style={{
@@ -664,7 +695,7 @@ export function ChatView({ botId, onBack, onToast }: ChatViewProps) {
                   }}
                 >
                   {bot.muted ? <Volume2 size={14} /> : <BellOff size={14} />}
-                  <span>{bot.muted ? 'Unmute' : 'Mute'}</span>
+                  <span>{bot.muted ? tx('取消静音', 'Unmute') : tx('静音', 'Mute')}</span>
                 </button>
               </div>
 
@@ -674,7 +705,7 @@ export function ChatView({ botId, onBack, onToast }: ChatViewProps) {
                   className="mb-2 text-[12px] font-medium"
                   style={{ color: 'var(--mobile-phone-section-label)' }}
                 >
-                  Memory ({bot.memoryNotes.length})
+                  {tx(`记忆 (${bot.memoryNotes.length})`, `Memory (${bot.memoryNotes.length})`)}
                 </h3>
                 <div
                   className="overflow-hidden rounded-[14px]"
@@ -685,7 +716,7 @@ export function ChatView({ botId, onBack, onToast }: ChatViewProps) {
                 >
                   {bot.memoryNotes.length === 0 ? (
                     <div className="px-3.5 py-4 text-center text-[12.5px]" style={{ color: 'var(--mobile-phone-muted)' }}>
-                      No saved notes
+                      {tx('暂无已保存记忆', 'No saved notes')}
                     </div>
                   ) : (
                     bot.memoryNotes.map((note, idx) => (
@@ -695,14 +726,14 @@ export function ChatView({ botId, onBack, onToast }: ChatViewProps) {
                             className="text-[12.5px] leading-[17px]"
                             style={{ color: 'var(--grok-bot-text-secondary)' }}
                           >
-                            {note}
+                            {localize(note)}
                           </p>
                           <button
                             type="button"
-                            aria-label="Remove memory note"
+                            aria-label={tx('移除记忆条目', 'Remove memory note')}
                             onClick={() => {
                               clearBotMemory(bot.id, idx);
-                              onToast('Memory note removed');
+                              onToast(tx('已移除记忆条目', 'Memory note removed'));
                             }}
                             className="press-scale-btn shrink-0 p-1"
                             style={{ color: 'var(--mobile-phone-muted)' }}

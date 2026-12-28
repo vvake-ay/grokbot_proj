@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   BellRing,
   ChevronDown,
+  Languages,
   Monitor,
   MonitorSmartphone,
   Moon,
@@ -17,7 +18,7 @@ import {
   Zap,
 } from 'lucide-react';
 import type { DemoScenario } from '@grok-bot/core';
-import { useGrokBotStore } from '@grok-bot/core';
+import { useGrokBotStore, useLocale } from '@grok-bot/core';
 import {
   BotAvatar,
   GROK_SPRING_POP,
@@ -35,45 +36,106 @@ export interface StudioToolbarProps {
   onTogglePhoneFrame: () => void;
 }
 
+interface BiText {
+  zh: string;
+  en: string;
+}
+
 const VIEW_MODES: Array<{
   id: StudioViewMode;
-  label: string;
-  shortLabel: string;
+  label: BiText;
+  shortLabel: BiText;
   icon: typeof MonitorSmartphone;
 }> = [
-  { id: 'split', label: '双端联动', shortLabel: '双端', icon: MonitorSmartphone },
-  { id: 'desktop', label: '桌面端 1:1', shortLabel: '桌面', icon: Monitor },
-  { id: 'mobile', label: '手机端 1:1', shortLabel: '手机', icon: Smartphone },
+  {
+    id: 'split',
+    label: { zh: '双端联动', en: 'Dual Sync' },
+    shortLabel: { zh: '双端', en: 'Dual' },
+    icon: MonitorSmartphone,
+  },
+  {
+    id: 'desktop',
+    label: { zh: '桌面端 1:1', en: 'Desktop 1:1' },
+    shortLabel: { zh: '桌面', en: 'Desk' },
+    icon: Monitor,
+  },
+  {
+    id: 'mobile',
+    label: { zh: '手机端 1:1', en: 'Mobile 1:1' },
+    shortLabel: { zh: '手机', en: 'Phone' },
+    icon: Smartphone,
+  },
 ];
 
 const DEMO_SCENARIOS: Array<{
   id: DemoScenario;
-  title: string;
-  caption: string;
+  title: BiText;
+  caption: BiText;
+  feedback: BiText;
   icon: typeof BellRing;
 }> = [
   {
     id: 'approval_push',
-    title: '桌面派发审批 → 手机端实时推送',
-    caption: '触发高风险审批并弹出移动端横幅',
+    title: {
+      zh: '桌面派发审批 → 手机端实时推送',
+      en: 'Approval Push: Desktop → Mobile',
+    },
+    caption: {
+      zh: '触发高风险审批并弹出移动端横幅',
+      en: 'Triggers a sensitive approval and mobile banner',
+    },
+    feedback: {
+      zh: '已触发：桌面派发审批',
+      en: 'Triggered: Approval Push',
+    },
     icon: BellRing,
   },
   {
     id: 'cloud_takeover',
-    title: "云电脑人工接管（You're in control）",
-    caption: '打开云端浏览器并移交光标控制权',
+    title: {
+      zh: "云电脑人工接管（You're in control）",
+      en: "Cloud Takeover (You're in control)",
+    },
+    caption: {
+      zh: '打开云端浏览器并移交光标控制权',
+      en: 'Opens cloud browser and hands cursor control to you',
+    },
+    feedback: {
+      zh: '已触发：云电脑人工接管',
+      en: 'Triggered: Cloud Takeover',
+    },
     icon: MousePointerClick,
   },
   {
     id: 'teach_task',
-    title: '录屏教学（Teach a task）',
-    caption: '启动操作录制并实时同步步骤流',
+    title: {
+      zh: '录屏教学（Teach a task）',
+      en: 'Teach a Task (Screen Recording)',
+    },
+    caption: {
+      zh: '启动操作录制并实时同步步骤流',
+      en: 'Starts action recording with live step streaming',
+    },
+    feedback: {
+      zh: '已触发：录屏教学',
+      en: 'Triggered: Teach a Task',
+    },
     icon: Video,
   },
   {
     id: 'proactive_ping',
-    title: 'Bot 主动发现并汇报（Proactive）',
-    caption: '模拟后台巡检后主动推送待办卡片',
+    title: {
+      zh: 'Bot 主动发现并汇报（Proactive）',
+      en: 'Proactive Bot Discovery',
+    },
+    caption: {
+      zh: '模拟后台巡检后主动推送待办卡片',
+      en: 'Simulates a background check pushing an action card',
+    },
+    feedback: {
+      zh: '已触发：Bot 主动发现并汇报',
+      en: 'Triggered: Proactive Discovery',
+    },
     icon: Zap,
   },
 ];
@@ -84,6 +146,7 @@ export function StudioToolbar({
   showPhoneFrame,
   onTogglePhoneFrame,
 }: StudioToolbarProps) {
+  const { isZh, toggleLocale, tx } = useLocale();
   const resolvedTheme = useGrokBotStore((s) => s.resolvedTheme);
   const syncPulseAt = useGrokBotStore((s) => s.syncPulseAt);
   const isOffline = useGrokBotStore((s) => s.isOffline);
@@ -94,7 +157,7 @@ export function StudioToolbar({
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [pulseKey, setPulseKey] = useState(0);
-  const [feedbackLabel, setFeedbackLabel] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<BiText | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -135,36 +198,54 @@ export function StudioToolbar({
     };
   }, [menuOpen]);
 
-  const showQuickFeedback = (text: string) => {
-    setFeedbackLabel(text);
+  const showQuickFeedback = (text: BiText) => {
+    setFeedback(text);
     if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
     feedbackTimerRef.current = setTimeout(() => {
-      setFeedbackLabel(null);
+      setFeedback(null);
     }, 1800);
   };
 
-  const handleRunScenario = (scenario: DemoScenario, title: string) => {
+  const handleRunScenario = (scenario: DemoScenario, feedbackText: BiText) => {
     setMenuOpen(false);
     triggerDemoScenario(scenario);
-    showQuickFeedback(`已触发：${title.split('（')[0]}`);
+    showQuickFeedback(feedbackText);
   };
 
   const handleToggleOffline = () => {
     setMenuOpen(false);
     const nextOffline = !isOffline;
     setOffline(nextOffline);
-    showQuickFeedback(nextOffline ? '已切换至离线态' : '已恢复联网');
+    showQuickFeedback(
+      nextOffline
+        ? { zh: '已切换至离线态', en: 'Switched to Offline' }
+        : { zh: '已恢复联网', en: 'Back Online' },
+    );
   };
 
   const handleReset = () => {
     setMenuOpen(false);
     resetWorkspace();
-    showQuickFeedback('已恢复初始状态');
+    showQuickFeedback({ zh: '已恢复初始状态', en: 'Reset to Default' });
+  };
+
+  const handleToggleLocale = () => {
+    toggleLocale();
+    showQuickFeedback({
+      zh: '已切换至简体中文',
+      en: 'Switched to English',
+    });
   };
 
   const handleToggleTheme = () => {
     setThemePreference(resolvedTheme === 'dark' ? 'light' : 'dark');
   };
+
+  const statusText = feedback
+    ? tx(feedback.zh, feedback.en)
+    : isOffline
+      ? tx('已离线', 'Offline')
+      : tx('已同步', 'Synced');
 
   return (
     <header className="studio-toolbar relative z-50 flex w-full shrink-0 items-center justify-between gap-2 px-3 sm:px-4">
@@ -181,7 +262,7 @@ export function StudioToolbar({
             className="truncate text-[13px] font-semibold tracking-[-0.015em]"
             style={{ color: 'var(--grok-bot-text-primary)' }}
           >
-            Grok Bot 1:1 复刻工作台
+            {tx('Grok Bot 1:1 复刻工作台', 'Grok Bot 1:1 Studio')}
           </span>
         </div>
 
@@ -217,14 +298,14 @@ export function StudioToolbar({
               </span>
             }
           >
-            {feedbackLabel ?? (isOffline ? '已离线' : '已同步')}
+            {statusText}
           </StatusBadge>
         </div>
       </div>
 
       {/* 中间：三段式视图切换器（layoutId 弹性滑块） */}
       <nav
-        aria-label="视图模式"
+        aria-label={tx('视图模式', 'View mode')}
         className="flex shrink-0 items-center rounded-full p-[3px]"
         style={{
           backgroundColor: 'var(--grok-bot-bg-tertiary)',
@@ -261,14 +342,18 @@ export function StudioToolbar({
                 />
               )}
               <Icon className="relative z-10 h-3.5 w-3.5 shrink-0" strokeWidth={1.85} />
-              <span className="relative z-10 hidden md:inline">{item.label}</span>
-              <span className="relative z-10 md:hidden">{item.shortLabel}</span>
+              <span className="relative z-10 hidden md:inline">
+                {tx(item.label.zh, item.label.en)}
+              </span>
+              <span className="relative z-10 md:hidden">
+                {tx(item.shortLabel.zh, item.shortLabel.en)}
+              </span>
             </button>
           );
         })}
       </nav>
 
-      {/* 右侧：样机切换（仅手机模式）+ 演示剧本菜单 + 主题切换药丸 */}
+      {/* 右侧：样机切换（仅手机模式）+ 演示剧本菜单 + 中/英切换 + 主题切换药丸 */}
       <div className="flex shrink-0 items-center gap-1.5">
         {mode === 'mobile' && (
           <PillButton
@@ -276,10 +361,18 @@ export function StudioToolbar({
             size="xs"
             onClick={onTogglePhoneFrame}
             className="hidden sm:inline-flex"
-            title={showPhoneFrame ? '切换至纯净 390×844 视口' : '显示 iPhone 16 Pro 外框'}
+            title={
+              showPhoneFrame
+                ? tx('切换至纯净 390×844 视口', 'Switch to clean 390×844 viewport')
+                : tx('显示 iPhone 16 Pro 外框', 'Show iPhone 16 Pro frame')
+            }
           >
             <Smartphone className="h-3.5 w-3.5" strokeWidth={1.8} />
-            <span>{showPhoneFrame ? '纯净视口' : '带手机外框'}</span>
+            <span>
+              {showPhoneFrame
+                ? tx('纯净视口', 'Clean View')
+                : tx('带手机外框', 'Phone Frame')}
+            </span>
           </PillButton>
         )}
 
@@ -294,7 +387,7 @@ export function StudioToolbar({
             className="!h-[28px] !px-2.5 !text-[12px]"
           >
             <Sparkles className="h-3.5 w-3.5 shrink-0" strokeWidth={1.8} />
-            <span className="hidden sm:inline">演示剧本</span>
+            <span className="hidden sm:inline">{tx('演示剧本', 'Demo Scenarios')}</span>
             <ChevronDown
               className="h-3 w-3 shrink-0 transition-transform duration-150"
               style={{ transform: menuOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}
@@ -306,12 +399,12 @@ export function StudioToolbar({
             {menuOpen && (
               <motion.div
                 role="menu"
-                aria-label="演示剧本"
+                aria-label={tx('演示剧本', 'Demo Scenarios')}
                 initial={{ opacity: 0, y: -6, scale: 0.97 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -4, scale: 0.97 }}
                 transition={GROK_SPRING_POP}
-                className="absolute right-0 top-[calc(100%+6px)] z-50 w-[304px] max-w-[calc(100vw-24px)] overflow-hidden rounded-2xl p-1.5"
+                className="absolute right-0 top-[calc(100%+6px)] z-50 w-[312px] max-w-[calc(100vw-24px)] overflow-hidden rounded-2xl p-1.5"
                 style={{
                   backgroundColor: 'var(--grok-bot-bg-elevated)',
                   border: '0.5px solid var(--grok-bot-border-default)',
@@ -326,7 +419,7 @@ export function StudioToolbar({
                         key={scenario.id}
                         type="button"
                         role="menuitem"
-                        onClick={() => handleRunScenario(scenario.id, scenario.title)}
+                        onClick={() => handleRunScenario(scenario.id, scenario.feedback)}
                         className="flex w-full cursor-pointer items-start gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-[var(--grok-bot-bg-hover)]"
                       >
                         <span
@@ -343,13 +436,13 @@ export function StudioToolbar({
                             className="block truncate text-[12.5px] font-medium leading-tight"
                             style={{ color: 'var(--grok-bot-text-primary)' }}
                           >
-                            {scenario.title}
+                            {tx(scenario.title.zh, scenario.title.en)}
                           </span>
                           <span
                             className="mt-0.5 block truncate text-[11px] leading-tight"
                             style={{ color: 'var(--grok-bot-text-tertiary)' }}
                           >
-                            {scenario.caption}
+                            {tx(scenario.caption.zh, scenario.caption.en)}
                           </span>
                         </span>
                       </button>
@@ -389,7 +482,9 @@ export function StudioToolbar({
                         <WifiOff className="h-3.5 w-3.5" strokeWidth={1.8} />
                       )}
                     </span>
-                    <span>{isOffline ? '恢复联网' : '模拟离线'}</span>
+                    <span>
+                      {isOffline ? tx('恢复联网', 'Go Online') : tx('模拟离线', 'Simulate Offline')}
+                    </span>
                   </button>
 
                   <button
@@ -408,7 +503,7 @@ export function StudioToolbar({
                     >
                       <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.8} />
                     </span>
-                    <span>恢复官方初始演示状态</span>
+                    <span>{tx('恢复官方初始演示状态', 'Reset to Default Demo')}</span>
                   </button>
                 </div>
               </motion.div>
@@ -416,23 +511,68 @@ export function StudioToolbar({
           </AnimatePresence>
         </div>
 
+        {/* 中英文切换药丸（双端 0ms 同步切换语言） */}
+        <PillButton
+          variant="secondary"
+          size="xs"
+          onClick={handleToggleLocale}
+          aria-label={tx('切换为英文', 'Switch to Simplified Chinese')}
+          title={tx('切换语言（中 / EN）', 'Switch language (EN / 中文)')}
+          className="!h-[28px] !px-2.5 !text-[12px] transition-transform duration-100 active:scale-[0.96]"
+        >
+          <Languages className="h-3.5 w-3.5 shrink-0" strokeWidth={1.8} />
+          <span className="inline-flex items-center gap-0.5 tabular-nums tracking-[0.01em]">
+            <span
+              style={{
+                color: isZh
+                  ? 'var(--grok-bot-text-primary)'
+                  : 'var(--grok-bot-text-tertiary)',
+                fontWeight: isZh ? 600 : 400,
+              }}
+            >
+              中
+            </span>
+            <span
+              className="text-[10px]"
+              style={{ color: 'var(--grok-bot-text-tertiary)' }}
+              aria-hidden="true"
+            >
+              /
+            </span>
+            <span
+              style={{
+                color: !isZh
+                  ? 'var(--grok-bot-text-primary)'
+                  : 'var(--grok-bot-text-tertiary)',
+                fontWeight: !isZh ? 600 : 400,
+              }}
+            >
+              EN
+            </span>
+          </span>
+        </PillButton>
+
         {/* 主题切换药丸（双端实时同步浅色/暗色） */}
         <PillButton
           variant="secondary"
           size="xs"
           onClick={handleToggleTheme}
-          aria-label={resolvedTheme === 'dark' ? '切换为浅色主题' : '切换为暗色主题'}
-          className="!h-[28px] !px-2.5 !text-[12px]"
+          aria-label={
+            resolvedTheme === 'dark'
+              ? tx('切换为浅色主题', 'Switch to light theme')
+              : tx('切换为暗色主题', 'Switch to dark theme')
+          }
+          className="!h-[28px] !px-2.5 !text-[12px] transition-transform duration-100 active:scale-[0.96]"
         >
           {resolvedTheme === 'dark' ? (
             <>
               <Sun className="h-3.5 w-3.5 shrink-0" strokeWidth={1.8} />
-              <span className="hidden lg:inline">浅色</span>
+              <span className="hidden lg:inline">{tx('浅色', 'Light')}</span>
             </>
           ) : (
             <>
               <Moon className="h-3.5 w-3.5 shrink-0" strokeWidth={1.8} />
-              <span className="hidden lg:inline">暗色</span>
+              <span className="hidden lg:inline">{tx('暗色', 'Dark')}</span>
             </>
           )}
         </PillButton>
