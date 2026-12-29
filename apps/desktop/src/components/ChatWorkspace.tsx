@@ -44,12 +44,20 @@ export function ChatWorkspace({
   const [shareOpen, setShareOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [shareRole, setShareRole] = useState<'collaborator' | 'viewer'>('collaborator');
-  const scrollEndRef = useRef<HTMLDivElement>(null);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const isInitialMountRef = useRef(true);
   const shareRef = useRef<HTMLDivElement>(null);
 
-  // 新消息或切换 Bot 时滚动到底部
+  // 新消息或切换 Bot 时仅滚动内部消息容器，避免连带滚动外层嵌入页面
   useEffect(() => {
-    scrollEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    const el = scrollContainerRef.current;
+    if (!el) return;
+    if (isInitialMountRef.current) {
+      isInitialMountRef.current = false;
+      el.scrollTop = el.scrollHeight;
+      return;
+    }
+    el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
   }, [activeBot.id, messages.length, activeBot.status]);
 
   useEffect(() => {
@@ -239,7 +247,10 @@ export function ChatWorkspace({
       </header>
 
       {/* 对话流主滚动区 */}
-      <div className="flex-1 overflow-y-auto grok-scrollbar px-6 pb-8">
+      <div
+        ref={scrollContainerRef}
+        className="flex-1 overflow-y-auto grok-scrollbar px-6 pb-8"
+      >
         <div className="mx-auto max-w-[740px] flex flex-col gap-3">
           {messages.length === 0 ? (
             <div className="py-24 flex flex-col items-center justify-center gap-3 text-center">
@@ -283,7 +294,7 @@ export function ChatWorkspace({
             </div>
           )}
 
-          <div ref={scrollEndRef} className="h-2" />
+          <div className="h-2" />
         </div>
       </div>
 

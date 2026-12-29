@@ -2,7 +2,11 @@
 @source "../../../packages/design-system/src";
 @source "../../desktop/src";
 @source "../../mobile/src";
+@source "../../../packages/muse-design-system/src";
+@source "../../muse-desktop/src";
+@source "../../muse-mobile/src";
 @import "@grok-bot/design-system/styles/index.css";
+@import "@muse/design-system/styles/index.css";
 
 @layer base {
   html,

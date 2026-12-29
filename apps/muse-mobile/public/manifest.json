@@ -1,0 +1,9 @@
+{
+  "name": "Muse",
+  "short_name": "Muse",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FCFCFC",
+  "theme_color": "#FCFCFC"
+}

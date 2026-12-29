@@ -6,10 +6,12 @@
   "scripts": {
     "dev:desktop": "pnpm --filter @grok-bot/desktop dev",
     "dev:mobile": "pnpm --filter @grok-bot/mobile dev",
+    "dev:muse-desktop": "pnpm --filter @muse/desktop dev",
+    "dev:muse-mobile": "pnpm --filter @muse/mobile dev",
     "dev:studio": "pnpm --filter @grok-bot/studio dev",
-    "build": "pnpm --filter @grok-bot/design-system build && pnpm --filter @grok-bot/core build && pnpm --filter @grok-bot/desktop build && pnpm --filter @grok-bot/mobile build && pnpm --filter @grok-bot/studio build",
+    "build": "pnpm --filter @grok-bot/design-system build && pnpm --filter @grok-bot/core build && pnpm --filter @muse/design-system build && pnpm --filter @muse/core build && pnpm --filter @grok-bot/desktop build && pnpm --filter @grok-bot/mobile build && pnpm --filter @muse/desktop build && pnpm --filter @muse/mobile build && pnpm --filter @grok-bot/studio build",
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm --filter @grok-bot/core test"
+    "test": "pnpm --filter @grok-bot/core test && pnpm --filter @muse/core test"
   },
   "devDependencies": {
     "typescript": "7.1.2"

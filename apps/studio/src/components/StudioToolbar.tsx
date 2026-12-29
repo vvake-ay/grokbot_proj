@@ -1,17 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  ArrowLeft,
   BellRing,
   ChevronDown,
+  Headphones,
   Languages,
+  LayoutPanelLeft,
   Monitor,
   MonitorSmartphone,
   Moon,
   MousePointerClick,
   RotateCcw,
+  ShieldCheck,
   Smartphone,
   Sparkles,
   Sun,
+  Users,
   Video,
   Wifi,
   WifiOff,
@@ -26,20 +31,43 @@ import {
   PillButton,
   StatusBadge,
 } from '@grok-bot/design-system';
+import type { MuseDemoScenario } from '@muse/core';
+import { useMuseLocale, useMuseStore } from '@muse/core';
+import { MuseAvatar } from '@muse/design-system';
 
+export type StudioProductMode = 'muse' | 'grok';
 export type StudioViewMode = 'split' | 'desktop' | 'mobile';
 
 export interface StudioToolbarProps {
+  product: StudioProductMode;
+  onProductChange: (product: StudioProductMode) => void;
   mode: StudioViewMode;
   onModeChange: (mode: StudioViewMode) => void;
   showPhoneFrame: boolean;
   onTogglePhoneFrame: () => void;
+  onBackToHome: () => void;
 }
 
 interface BiText {
   zh: string;
   en: string;
 }
+
+interface ScenarioMenuItem<T extends string> {
+  id: T;
+  title: BiText;
+  caption: BiText;
+  feedback: BiText;
+  icon: typeof BellRing;
+}
+
+const PRODUCT_OPTIONS: Array<{
+  id: StudioProductMode;
+  label: string;
+}> = [
+  { id: 'muse', label: 'Muse' },
+  { id: 'grok', label: 'Grok Bot' },
+];
 
 const VIEW_MODES: Array<{
   id: StudioViewMode;
@@ -67,13 +95,74 @@ const VIEW_MODES: Array<{
   },
 ];
 
-const DEMO_SCENARIOS: Array<{
-  id: DemoScenario;
-  title: BiText;
-  caption: BiText;
-  feedback: BiText;
-  icon: typeof BellRing;
-}> = [
+const MUSE_DEMO_SCENARIOS: Array<ScenarioMenuItem<MuseDemoScenario>> = [
+  {
+    id: 'vm_browser_approval',
+    title: {
+      zh: '云端浏览器 → Sentinel 审批',
+      en: 'VM Browser → Sentinel Approval',
+    },
+    caption: {
+      zh: '启动虚拟机浏览并触发只读凭据授权',
+      en: 'Runs VM browser task and prompts Sentinel approval',
+    },
+    feedback: {
+      zh: '已触发：云端浏览器审批',
+      en: 'Triggered: VM Browser Approval',
+    },
+    icon: ShieldCheck,
+  },
+  {
+    id: 'podcast_generate',
+    title: {
+      zh: '播放油画小故事播客',
+      en: 'Play Painting Story Podcast',
+    },
+    caption: {
+      zh: '跳转主对话并联动播客播放器',
+      en: 'Jumps to main chat and starts podcast playback',
+    },
+    feedback: {
+      zh: '已触发：播客播放',
+      en: 'Triggered: Podcast Playback',
+    },
+    icon: Headphones,
+  },
+  {
+    id: 'split_space_build',
+    title: {
+      zh: '分屏构建个人空间',
+      en: 'Split View Space Builder',
+    },
+    caption: {
+      zh: '打开古典油画提示词工坊与预填草稿',
+      en: 'Opens prompt studio beside a prefilled draft',
+    },
+    feedback: {
+      zh: '已触发：分屏构建空间',
+      en: 'Triggered: Split Space Builder',
+    },
+    icon: LayoutPanelLeft,
+  },
+  {
+    id: 'muse_connect_sync',
+    title: {
+      zh: 'Muse 互联协同演示',
+      en: 'Muse Connect Sync',
+    },
+    caption: {
+      zh: '模拟接受邀请并同步好友连接横幅',
+      en: 'Simulates accepting a friend Muse connection',
+    },
+    feedback: {
+      zh: '已触发：Muse 互联同步',
+      en: 'Triggered: Muse Connect Sync',
+    },
+    icon: Users,
+  },
+];
+
+const GROK_DEMO_SCENARIOS: Array<ScenarioMenuItem<DemoScenario>> = [
   {
     id: 'approval_push',
     title: {
@@ -141,19 +230,38 @@ const DEMO_SCENARIOS: Array<{
 ];
 
 export function StudioToolbar({
+  product,
+  onProductChange,
   mode,
   onModeChange,
   showPhoneFrame,
   onTogglePhoneFrame,
+  onBackToHome,
 }: StudioToolbarProps) {
-  const { isZh, toggleLocale, tx } = useLocale();
-  const resolvedTheme = useGrokBotStore((s) => s.resolvedTheme);
-  const syncPulseAt = useGrokBotStore((s) => s.syncPulseAt);
-  const isOffline = useGrokBotStore((s) => s.isOffline);
-  const setThemePreference = useGrokBotStore((s) => s.setThemePreference);
-  const triggerDemoScenario = useGrokBotStore((s) => s.triggerDemoScenario);
-  const setOffline = useGrokBotStore((s) => s.setOffline);
-  const resetWorkspace = useGrokBotStore((s) => s.resetWorkspace);
+  const grokLocale = useLocale();
+  const grokResolvedTheme = useGrokBotStore((s) => s.resolvedTheme);
+  const grokSyncPulseAt = useGrokBotStore((s) => s.syncPulseAt);
+  const grokIsOffline = useGrokBotStore((s) => s.isOffline);
+  const grokSetThemePreference = useGrokBotStore((s) => s.setThemePreference);
+  const grokTriggerDemoScenario = useGrokBotStore((s) => s.triggerDemoScenario);
+  const grokSetOffline = useGrokBotStore((s) => s.setOffline);
+  const grokResetWorkspace = useGrokBotStore((s) => s.resetWorkspace);
+
+  const museLocale = useMuseLocale();
+  const museResolvedTheme = useMuseStore((s) => s.resolvedTheme);
+  const museSyncPulseAt = useMuseStore((s) => s.syncPulseAt);
+  const museIsOffline = useMuseStore((s) => s.isOffline);
+  const museSetThemePreference = useMuseStore((s) => s.setThemePreference);
+  const museTriggerDemoScenario = useMuseStore((s) => s.triggerDemoScenario);
+  const museSetOffline = useMuseStore((s) => s.setOffline);
+  const museResetWorkspace = useMuseStore((s) => s.resetWorkspace);
+
+  const isMuse = product === 'muse';
+  const isZh = isMuse ? museLocale.isZh : grokLocale.isZh;
+  const tx = isMuse ? museLocale.tx : grokLocale.tx;
+  const resolvedTheme = isMuse ? museResolvedTheme : grokResolvedTheme;
+  const syncPulseAt = isMuse ? museSyncPulseAt : grokSyncPulseAt;
+  const isOffline = isMuse ? museIsOffline : grokIsOffline;
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [pulseKey, setPulseKey] = useState(0);
@@ -166,6 +274,16 @@ export function StudioToolbar({
     if (!syncPulseAt) return;
     setPulseKey((prev) => prev + 1);
   }, [syncPulseAt]);
+
+  // 切换产品时收起下拉菜单并清空上一个产品的临时反馈
+  useEffect(() => {
+    setMenuOpen(false);
+    setFeedback(null);
+    if (feedbackTimerRef.current) {
+      clearTimeout(feedbackTimerRef.current);
+      feedbackTimerRef.current = null;
+    }
+  }, [product]);
 
   // 清理轻反馈计时器
   useEffect(() => {
@@ -206,16 +324,26 @@ export function StudioToolbar({
     }, 1800);
   };
 
-  const handleRunScenario = (scenario: DemoScenario, feedbackText: BiText) => {
+  const handleRunMuseScenario = (scenario: MuseDemoScenario, feedbackText: BiText) => {
     setMenuOpen(false);
-    triggerDemoScenario(scenario);
+    museTriggerDemoScenario(scenario);
+    showQuickFeedback(feedbackText);
+  };
+
+  const handleRunGrokScenario = (scenario: DemoScenario, feedbackText: BiText) => {
+    setMenuOpen(false);
+    grokTriggerDemoScenario(scenario);
     showQuickFeedback(feedbackText);
   };
 
   const handleToggleOffline = () => {
     setMenuOpen(false);
     const nextOffline = !isOffline;
-    setOffline(nextOffline);
+    if (isMuse) {
+      museSetOffline(nextOffline);
+    } else {
+      grokSetOffline(nextOffline);
+    }
     showQuickFeedback(
       nextOffline
         ? { zh: '已切换至离线态', en: 'Switched to Offline' }
@@ -225,12 +353,19 @@ export function StudioToolbar({
 
   const handleReset = () => {
     setMenuOpen(false);
-    resetWorkspace();
+    if (isMuse) {
+      museResetWorkspace();
+    } else {
+      grokResetWorkspace();
+    }
     showQuickFeedback({ zh: '已恢复初始状态', en: 'Reset to Default' });
   };
 
   const handleToggleLocale = () => {
-    toggleLocale();
+    const currentLocale = isMuse ? museLocale.locale : grokLocale.locale;
+    const nextLocale = currentLocale === 'zh-CN' ? 'en' : 'zh-CN';
+    useGrokBotStore.getState().setLocale(nextLocale);
+    useMuseStore.getState().setLocale(nextLocale);
     showQuickFeedback({
       zh: '已切换至简体中文',
       en: 'Switched to English',
@@ -238,7 +373,12 @@ export function StudioToolbar({
   };
 
   const handleToggleTheme = () => {
-    setThemePreference(resolvedTheme === 'dark' ? 'light' : 'dark');
+    const nextTheme = resolvedTheme === 'dark' ? 'light' : 'dark';
+    if (isMuse) {
+      museSetThemePreference(nextTheme);
+    } else {
+      grokSetThemePreference(nextTheme);
+    }
   };
 
   const statusText = feedback
@@ -249,25 +389,88 @@ export function StudioToolbar({
 
   return (
     <header className="studio-toolbar relative z-50 flex w-full shrink-0 items-center justify-between gap-2 px-3 sm:px-4">
-      {/* 左侧：几何图标 + 标题 + 实时同步脉冲微点 */}
-      <div className="flex min-w-0 items-center gap-2.5">
-        <div className="flex shrink-0 items-center gap-2">
-          <BotAvatar
-            shape="launch"
-            color={resolvedTheme === 'dark' ? '#E8E6E1' : '#181816'}
-            size={22}
-            title="Grok Bot"
-          />
-          <span
-            className="truncate text-[13px] font-semibold tracking-[-0.015em]"
-            style={{ color: 'var(--grok-bot-text-primary)' }}
-          >
-            {tx('Grok Bot 1:1 复刻工作台', 'Grok Bot 1:1 Studio')}
-          </span>
+      {/* 左侧：返回首页 + 品牌标识 + 产品切换胶囊（Muse | Grok Bot）+ 实时同步脉冲微点 */}
+      <div className="flex min-w-0 items-center gap-2">
+        <button
+          type="button"
+          onClick={onBackToHome}
+          aria-label={tx('返回首页', 'Back to home')}
+          title={tx('返回官网首页', 'Back to Replicate Anything home')}
+          className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-full px-2.5 text-[12px] font-medium whitespace-nowrap transition-[background-color,color,transform] duration-150 hover:bg-[var(--grok-bot-bg-hover)] active:scale-[0.96]"
+          style={{
+            color: 'var(--grok-bot-text-secondary)',
+            border: '0.5px solid var(--grok-bot-border-default)',
+          }}
+        >
+          <ArrowLeft className="h-3.5 w-3.5 shrink-0" strokeWidth={1.85} />
+          <span className="hidden sm:inline">{tx('首页', 'Home')}</span>
+        </button>
+
+        <span
+          aria-hidden="true"
+          className="hidden h-3.5 w-px shrink-0 sm:block"
+          style={{ backgroundColor: 'var(--grok-bot-border-default)' }}
+        />
+
+        <div className="hidden shrink-0 items-center sm:flex">
+          {isMuse ? (
+            <MuseAvatar size={22} status="idle" name="Muse" title="Meta Muse" />
+          ) : (
+            <BotAvatar
+              shape="launch"
+              color={resolvedTheme === 'dark' ? '#E8E6E1' : '#181816'}
+              size={22}
+              title="Grok Bot"
+            />
+          )}
+        </div>
+
+        {/* 极简产品切换胶囊 */}
+        <div
+          role="group"
+          aria-label={tx('产品切换', 'Product switcher')}
+          className="flex shrink-0 items-center rounded-full p-[2px]"
+          style={{
+            backgroundColor: 'var(--grok-bot-bg-tertiary)',
+            border: '0.5px solid var(--grok-bot-border-default)',
+          }}
+        >
+          {PRODUCT_OPTIONS.map((item) => {
+            const active = product === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onProductChange(item.id)}
+                aria-pressed={active}
+                className="relative flex h-[24px] cursor-pointer items-center rounded-full px-2.5 text-[11.5px] font-medium tracking-[-0.01em] whitespace-nowrap transition-colors"
+                style={{
+                  color: active
+                    ? 'var(--grok-bot-text-primary)'
+                    : 'var(--grok-bot-text-secondary)',
+                }}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="studio-product-tab"
+                    transition={GROK_SPRING_TAB}
+                    aria-hidden="true"
+                    className="absolute inset-0 rounded-full"
+                    style={{
+                      backgroundColor: 'var(--grok-bot-bg-elevated)',
+                      boxShadow:
+                        '0 1px 2px rgba(0, 0, 0, 0.08), 0 0 0 0.5px var(--grok-bot-border-default)',
+                    }}
+                  />
+                )}
+                <span className="relative z-10">{item.label}</span>
+              </button>
+            );
+          })}
         </div>
 
         {/* 跨端实时同步状态指示（轻反馈，零噪音） */}
-        <div className="hidden items-center gap-1.5 sm:flex">
+        <div className="hidden items-center gap-1.5 lg:flex">
           <span
             className="h-3.5 w-px"
             style={{ backgroundColor: 'var(--grok-bot-border-default)' }}
@@ -280,7 +483,7 @@ export function StudioToolbar({
               <span className="relative inline-flex h-2 w-2 items-center justify-center">
                 {!isOffline && pulseKey > 0 && (
                   <span
-                    key={pulseKey}
+                    key={`${product}-${pulseKey}`}
                     aria-hidden="true"
                     className="studio-sync-ping absolute inset-0 rounded-full"
                     style={{ backgroundColor: 'var(--grok-bot-text-success)' }}
@@ -412,42 +615,83 @@ export function StudioToolbar({
                 }}
               >
                 <div className="space-y-0.5">
-                  {DEMO_SCENARIOS.map((scenario) => {
-                    const Icon = scenario.icon;
-                    return (
-                      <button
-                        key={scenario.id}
-                        type="button"
-                        role="menuitem"
-                        onClick={() => handleRunScenario(scenario.id, scenario.feedback)}
-                        className="flex w-full cursor-pointer items-start gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-[var(--grok-bot-bg-hover)]"
-                      >
-                        <span
-                          className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg"
-                          style={{
-                            backgroundColor: 'var(--grok-bot-bg-tertiary)',
-                            color: 'var(--grok-bot-text-primary)',
-                          }}
-                        >
-                          <Icon className="h-3.5 w-3.5" strokeWidth={1.8} />
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span
-                            className="block truncate text-[12.5px] font-medium leading-tight"
-                            style={{ color: 'var(--grok-bot-text-primary)' }}
+                  {isMuse
+                    ? MUSE_DEMO_SCENARIOS.map((scenario) => {
+                        const Icon = scenario.icon;
+                        return (
+                          <button
+                            key={scenario.id}
+                            type="button"
+                            role="menuitem"
+                            onClick={() =>
+                              handleRunMuseScenario(scenario.id, scenario.feedback)
+                            }
+                            className="flex w-full cursor-pointer items-start gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-[var(--grok-bot-bg-hover)]"
                           >
-                            {tx(scenario.title.zh, scenario.title.en)}
-                          </span>
-                          <span
-                            className="mt-0.5 block truncate text-[11px] leading-tight"
-                            style={{ color: 'var(--grok-bot-text-tertiary)' }}
+                            <span
+                              className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg"
+                              style={{
+                                backgroundColor: 'var(--grok-bot-bg-tertiary)',
+                                color: 'var(--grok-bot-text-primary)',
+                              }}
+                            >
+                              <Icon className="h-3.5 w-3.5" strokeWidth={1.8} />
+                            </span>
+                            <span className="min-w-0 flex-1">
+                              <span
+                                className="block truncate text-[12.5px] font-medium leading-tight"
+                                style={{ color: 'var(--grok-bot-text-primary)' }}
+                              >
+                                {tx(scenario.title.zh, scenario.title.en)}
+                              </span>
+                              <span
+                                className="mt-0.5 block truncate text-[11px] leading-tight"
+                                style={{ color: 'var(--grok-bot-text-tertiary)' }}
+                              >
+                                {tx(scenario.caption.zh, scenario.caption.en)}
+                              </span>
+                            </span>
+                          </button>
+                        );
+                      })
+                    : GROK_DEMO_SCENARIOS.map((scenario) => {
+                        const Icon = scenario.icon;
+                        return (
+                          <button
+                            key={scenario.id}
+                            type="button"
+                            role="menuitem"
+                            onClick={() =>
+                              handleRunGrokScenario(scenario.id, scenario.feedback)
+                            }
+                            className="flex w-full cursor-pointer items-start gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-[var(--grok-bot-bg-hover)]"
                           >
-                            {tx(scenario.caption.zh, scenario.caption.en)}
-                          </span>
-                        </span>
-                      </button>
-                    );
-                  })}
+                            <span
+                              className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg"
+                              style={{
+                                backgroundColor: 'var(--grok-bot-bg-tertiary)',
+                                color: 'var(--grok-bot-text-primary)',
+                              }}
+                            >
+                              <Icon className="h-3.5 w-3.5" strokeWidth={1.8} />
+                            </span>
+                            <span className="min-w-0 flex-1">
+                              <span
+                                className="block truncate text-[12.5px] font-medium leading-tight"
+                                style={{ color: 'var(--grok-bot-text-primary)' }}
+                              >
+                                {tx(scenario.title.zh, scenario.title.en)}
+                              </span>
+                              <span
+                                className="mt-0.5 block truncate text-[11px] leading-tight"
+                                style={{ color: 'var(--grok-bot-text-tertiary)' }}
+                              >
+                                {tx(scenario.caption.zh, scenario.caption.en)}
+                              </span>
+                            </span>
+                          </button>
+                        );
+                      })}
                 </div>
 
                 <div

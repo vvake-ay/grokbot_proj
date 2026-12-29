@@ -1,0 +1,238 @@
+/* ==========================================================================
+   Meta Muse 设计令牌体系（严格隔离于 --muse-* 命名空间，零污染 --grok-bot-*）
+   实测采自桌面端 Facebook.Muse 7.19
+   ========================================================================== */
+
+:root,
+.muse-theme-root {
+  /* 表面色阶（浅色默认） */
+  --muse-bg-canvas: #fcfcfc;
+  --muse-bg-rail: #fcfcfc;
+  --muse-bg-panel: #f7f7f8;
+  --muse-bg-elevated: #fefefe;
+  --muse-bg-bubble: #e9eaeb;
+  --muse-bg-bubble-subtle: #f1f2f3;
+  --muse-bg-hover: rgba(0, 0, 0, 0.045);
+  --muse-bg-active: rgba(0, 0, 0, 0.075);
+  --muse-bg-pill-glass: rgba(254, 254, 254, 0.86);
+  --muse-bg-overlay: rgba(0, 0, 0, 0.24);
+  --muse-bg-modal: #ffffff;
+  --muse-bg-card: #ffffff;
+  --muse-bg-input: #fefefe;
+
+  /* 边框与分隔线 */
+  --muse-border-rail: #e1e1e1;
+  --muse-border-subtle: rgba(0, 0, 0, 0.07);
+  --muse-border-default: rgba(0, 0, 0, 0.11);
+  --muse-border-dashed: rgba(0, 0, 0, 0.22);
+  --muse-border-strong: rgba(0, 0, 0, 0.2);
+
+  /* 文字色阶 */
+  --muse-text-primary: #111214;
+  --muse-text-secondary: #5c6066;
+  --muse-text-tertiary: #8c9199;
+  --muse-text-inverse: #ffffff;
+
+  /* 品牌强调色（默认 Meta Blue） */
+  --muse-accent: #0064e0;
+  --muse-accent-hover: #0054be;
+  --muse-accent-soft: rgba(0, 100, 224, 0.11);
+  --muse-accent-text: #0064e0;
+  --muse-accent-on: #ffffff;
+
+  /* 语义状态色 */
+  --muse-success: #1a8a5c;
+  --muse-success-soft: rgba(26, 138, 92, 0.12);
+  --muse-warning: #c27803;
+  --muse-warning-soft: rgba(194, 120, 3, 0.12);
+  --muse-danger: #d93025;
+  --muse-danger-soft: rgba(217, 48, 37, 0.12);
+
+  /* 阴影层级 */
+  --muse-shadow-pill: 0 2px 10px rgba(0, 0, 0, 0.06), 0 0 0 0.5px rgba(0, 0, 0, 0.08);
+  --muse-shadow-composer: 0 8px 28px rgba(0, 0, 0, 0.08), 0 1px 4px rgba(0, 0, 0, 0.04), 0 0 0 0.5px rgba(0, 0, 0, 0.09);
+  --muse-shadow-card: 0 2px 12px rgba(0, 0, 0, 0.05), 0 0 0 0.5px rgba(0, 0, 0, 0.08);
+  --muse-shadow-modal: 0 24px 64px -12px rgba(0, 0, 0, 0.18), 0 0 0 0.5px rgba(0, 0, 0, 0.08);
+  --muse-shadow-popover: 0 12px 32px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.08);
+  --muse-shadow-avatar: 0 6px 20px rgba(0, 0, 0, 0.1), 0 0 0 2px rgba(255, 255, 255, 0.92);
+
+  /* 字体 */
+  --muse-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  --muse-font-mono: "SF Mono", "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+
+  /* 渐隐层RGB */
+  --muse-fade-rgb: 252, 252, 252;
+}
+
+/* 暗色主题对称色阶 */
+[data-muse-theme="dark"],
+.muse-theme-root[data-muse-theme="dark"] {
+  --muse-bg-canvas: #141414;
+  --muse-bg-rail: #141414;
+  --muse-bg-panel: #1b1b1d;
+  --muse-bg-elevated: #1e1e20;
+  --muse-bg-bubble: #242426;
+  --muse-bg-bubble-subtle: #1f1f22;
+  --muse-bg-hover: rgba(255, 255, 255, 0.07);
+  --muse-bg-active: rgba(255, 255, 255, 0.12);
+  --muse-bg-pill-glass: rgba(30, 30, 32, 0.86);
+  --muse-bg-overlay: rgba(0, 0, 0, 0.56);
+  --muse-bg-modal: #1c1c1e;
+  --muse-bg-card: #222224;
+  --muse-bg-input: #1e1e20;
+
+  --muse-border-rail: rgba(255, 255, 255, 0.1);
+  --muse-border-subtle: rgba(255, 255, 255, 0.08);
+  --muse-border-default: rgba(255, 255, 255, 0.12);
+  --muse-border-dashed: rgba(255, 255, 255, 0.24);
+  --muse-border-strong: rgba(255, 255, 255, 0.22);
+
+  --muse-text-primary: #f2f2f4;
+  --muse-text-secondary: #a1a4ab;
+  --muse-text-tertiary: #70747c;
+  --muse-text-inverse: #141414;
+
+  --muse-accent: #2e89ff;
+  --muse-accent-hover: #4798ff;
+  --muse-accent-soft: rgba(46, 137, 255, 0.18);
+  --muse-accent-text: #5aa3ff;
+  --muse-accent-on: #ffffff;
+
+  --muse-success: #34c78a;
+  --muse-success-soft: rgba(52, 199, 138, 0.16);
+  --muse-warning: #f5b041;
+  --muse-warning-soft: rgba(245, 176, 65, 0.16);
+  --muse-danger: #ff6961;
+  --muse-danger-soft: rgba(255, 105, 97, 0.16);
+
+  --muse-shadow-pill: 0 2px 12px rgba(0, 0, 0, 0.34), 0 0 0 0.5px rgba(255, 255, 255, 0.12);
+  --muse-shadow-composer: 0 10px 32px rgba(0, 0, 0, 0.44), 0 0 0 0.5px rgba(255, 255, 255, 0.14);
+  --muse-shadow-card: 0 4px 16px rgba(0, 0, 0, 0.32), 0 0 0 0.5px rgba(255, 255, 255, 0.1);
+  --muse-shadow-modal: 0 28px 72px -12px rgba(0, 0, 0, 0.65), 0 0 0 0.5px rgba(255, 255, 255, 0.14);
+  --muse-shadow-popover: 0 14px 36px rgba(0, 0, 0, 0.52), 0 0 0 0.5px rgba(255, 255, 255, 0.14);
+  --muse-shadow-avatar: 0 8px 24px rgba(0, 0, 0, 0.46), 0 0 0 2px rgba(34, 34, 36, 0.96);
+
+  --muse-fade-rgb: 20, 20, 20;
+}
+
+/* 8 色主题强调色（支持浅/暗自适应） */
+[data-muse-accent="blue"] {
+  --muse-accent: #0064e0;
+  --muse-accent-hover: #0054be;
+  --muse-accent-soft: rgba(0, 100, 224, 0.12);
+  --muse-accent-text: #0064e0;
+  --muse-accent-on: #ffffff;
+}
+[data-muse-theme="dark"][data-muse-accent="blue"],
+[data-muse-theme="dark"] [data-muse-accent="blue"] {
+  --muse-accent: #2e89ff;
+  --muse-accent-hover: #4798ff;
+  --muse-accent-soft: rgba(46, 137, 255, 0.2);
+  --muse-accent-text: #5aa3ff;
+}
+
+[data-muse-accent="teal"] {
+  --muse-accent: #0d8a8a;
+  --muse-accent-hover: #0a7070;
+  --muse-accent-soft: rgba(13, 138, 138, 0.12);
+  --muse-accent-text: #0d8a8a;
+  --muse-accent-on: #ffffff;
+}
+[data-muse-theme="dark"][data-muse-accent="teal"],
+[data-muse-theme="dark"] [data-muse-accent="teal"] {
+  --muse-accent: #22b8b8;
+  --muse-accent-hover: #38c9c9;
+  --muse-accent-soft: rgba(34, 184, 184, 0.2);
+  --muse-accent-text: #4ad2d2;
+}
+
+[data-muse-accent="purple"] {
+  --muse-accent: #7348d9;
+  --muse-accent-hover: #5e38b8;
+  --muse-accent-soft: rgba(115, 72, 217, 0.12);
+  --muse-accent-text: #7348d9;
+  --muse-accent-on: #ffffff;
+}
+[data-muse-theme="dark"][data-muse-accent="purple"],
+[data-muse-theme="dark"] [data-muse-accent="purple"] {
+  --muse-accent: #9470f2;
+  --muse-accent-hover: #a686f5;
+  --muse-accent-soft: rgba(148, 112, 242, 0.2);
+  --muse-accent-text: #ae94f8;
+}
+
+[data-muse-accent="pink"] {
+  --muse-accent: #d63384;
+  --muse-accent-hover: #b5296e;
+  --muse-accent-soft: rgba(214, 51, 132, 0.12);
+  --muse-accent-text: #d63384;
+  --muse-accent-on: #ffffff;
+}
+[data-muse-theme="dark"][data-muse-accent="pink"],
+[data-muse-theme="dark"] [data-muse-accent="pink"] {
+  --muse-accent: #f059a3;
+  --muse-accent-hover: #f374b2;
+  --muse-accent-soft: rgba(240, 89, 163, 0.2);
+  --muse-accent-text: #f683bc;
+}
+
+[data-muse-accent="orange"] {
+  --muse-accent: #d95d1a;
+  --muse-accent-hover: #b84d14;
+  --muse-accent-soft: rgba(217, 93, 26, 0.12);
+  --muse-accent-text: #d95d1a;
+  --muse-accent-on: #ffffff;
+}
+[data-muse-theme="dark"][data-muse-accent="orange"],
+[data-muse-theme="dark"] [data-muse-accent="orange"] {
+  --muse-accent: #f27c38;
+  --muse-accent-hover: #f59156;
+  --muse-accent-soft: rgba(242, 124, 56, 0.2);
+  --muse-accent-text: #f69c65;
+}
+
+[data-muse-accent="green"] {
+  --muse-accent: #1a8a5c;
+  --muse-accent-hover: #14704a;
+  --muse-accent-soft: rgba(26, 138, 92, 0.12);
+  --muse-accent-text: #1a8a5c;
+  --muse-accent-on: #ffffff;
+}
+[data-muse-theme="dark"][data-muse-accent="green"],
+[data-muse-theme="dark"] [data-muse-accent="green"] {
+  --muse-accent: #2fb87e;
+  --muse-accent-hover: #45c790;
+  --muse-accent-soft: rgba(47, 184, 126, 0.2);
+  --muse-accent-text: #56cf9c;
+}
+
+[data-muse-accent="rose"] {
+  --muse-accent: #c82b47;
+  --muse-accent-hover: #a6223a;
+  --muse-accent-soft: rgba(200, 43, 71, 0.12);
+  --muse-accent-text: #c82b47;
+  --muse-accent-on: #ffffff;
+}
+[data-muse-theme="dark"][data-muse-accent="rose"],
+[data-muse-theme="dark"] [data-muse-accent="rose"] {
+  --muse-accent: #eb4d6a;
+  --muse-accent-hover: #f06780;
+  --muse-accent-soft: rgba(235, 77, 106, 0.2);
+  --muse-accent-text: #f37b91;
+}
+
+[data-muse-accent="graphite"] {
+  --muse-accent: #1c1e21;
+  --muse-accent-hover: #32363b;
+  --muse-accent-soft: rgba(28, 30, 33, 0.1);
+  --muse-accent-text: #1c1e21;
+  --muse-accent-on: #ffffff;
+}
+[data-muse-theme="dark"][data-muse-accent="graphite"],
+[data-muse-theme="dark"] [data-muse-accent="graphite"] {
+  --muse-accent: #e4e6eb;
+  --muse-accent-hover: #ffffff;
+  --muse-accent-soft: rgba(228, 230, 235, 0.16);
+  --muse-accent-text: #e4e6eb;
+  --muse-accent-on: #141414;
+}

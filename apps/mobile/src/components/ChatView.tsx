@@ -102,9 +102,16 @@ export function ChatView({ botId, onBack, onToast }: ChatViewProps) {
   useEffect(() => {
     if (!highlightedApprovalId) return;
     const timer = window.setTimeout(() => {
+      const container = scrollRef.current;
       const target = document.getElementById(`approval-${highlightedApprovalId}`);
-      if (target) {
-        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (container && target) {
+        const containerRect = container.getBoundingClientRect();
+        const targetRect = target.getBoundingClientRect();
+        const nextTop =
+          container.scrollTop +
+          (targetRect.top - containerRect.top) -
+          (container.clientHeight - targetRect.height) / 2;
+        container.scrollTo({ top: Math.max(0, nextTop), behavior: 'smooth' });
       }
     }, 180);
     const clearTimer = window.setTimeout(() => {

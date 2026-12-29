@@ -1,0 +1,419 @@
+@layer theme, base, components, utilities;
+
+/* ==========================================================================
+   Replicate Anything · 复刻万物 官网首页独立设计令牌与建筑制图骨架
+   命名空间严格隔离于 .ra-landing + data-ra-theme="dark" | "light"
+   零污染 --grok-bot-* 与 --muse-*
+   设计 DNA：Linear Obsidian · Anthropic Ivory · Liquid Glass Blueprint Grid
+   ========================================================================== */
+
+.ra-landing {
+  /* 通用字体栈（兼顾几何凝练与中文高可读性） */
+  --ra-font-display: "Geist", "Inter Variable", "MiSans", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+  --ra-font-sans: "Geist", "Inter Variable", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+  --ra-font-mono: "Geist Mono", "SF Mono", "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+
+  /* 通用曲线与时长（源自 Linear & Liquid Glass） */
+  --ra-ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --ra-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ra-duration: 0.16s;
+
+  /* 尺寸常量 */
+  --ra-rail-max: 1280px;
+  --ra-nav-height: 72px;
+  --ra-banner-height: 36px;
+
+  font-family: var(--ra-font-sans);
+  background-color: var(--ra-bg);
+  color: var(--ra-ink-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* ── 深色主题：Linear Obsidian Void 母本 ── */
+.ra-landing[data-ra-theme="dark"] {
+  color-scheme: dark;
+  --ra-bg: #08090A;
+  --ra-surface: #0F1012;
+  --ra-surface-elevated: #151619;
+  --ra-surface-glass: rgba(255, 255, 255, 0.035);
+  --ra-surface-glass-hover: rgba(255, 255, 255, 0.075);
+  --ra-surface-stage: #0D0E10;
+  --ra-surface-grid-bg: #0B0C0E;
+  --ra-header-bg: rgba(8, 9, 10, 0.78);
+  --ra-banner-bg: #0C0D0F;
+
+  /* 四阶冷灰文字 */
+  --ra-ink-primary: #F7F8F8;
+  --ra-ink-secondary: #D0D6E0;
+  --ra-ink-muted: #8A8F98;
+  --ra-ink-quiet: #62666D;
+
+  /* 建筑制图发丝线与节点 */
+  --ra-hairline: rgba(255, 255, 255, 0.08);
+  --ra-hairline-strong: rgba(255, 255, 255, 0.14);
+  --ra-node-stroke: rgba(255, 255, 255, 0.28);
+  --ra-node-fill: #08090A;
+  --ra-grid-line: rgba(255, 255, 255, 0.045);
+
+  /* 银白主药丸 */
+  --ra-primary-bg: #E5E5E6;
+  --ra-primary-bg-hover: #FFFFFF;
+  --ra-primary-ink: #08090A;
+
+  /* 焦点靛蓝 */
+  --ra-focus: #5E69D1;
+
+  /* 光学舞台柔影与内高光 */
+  --ra-stage-shadow:
+    0 32px 80px -24px rgba(0, 0, 0, 0.78),
+    0 1px 0 0 rgba(255, 255, 255, 0.06) inset;
+  --ra-card-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.04) inset;
+  --ra-tab-active-bg: rgba(255, 255, 255, 0.09);
+  --ra-tab-active-border: rgba(255, 255, 255, 0.14);
+  --ra-badge-bg: rgba(255, 255, 255, 0.04);
+  --ra-dot-live: #54B9A6;
+  --ra-hero-glow: radial-gradient(ellipse 68% 42% at 22% 0%, rgba(255, 255, 255, 0.045), transparent 72%);
+  --ra-stage-vignette: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.04), transparent 68%);
+}
+
+/* ── 浅色主题：Anthropic Ivory Paper 母本 ── */
+.ra-landing[data-ra-theme="light"] {
+  color-scheme: light;
+  --ra-bg: #FAF9F5;
+  --ra-surface: #F5F4ED;
+  --ra-surface-elevated: #F0EEE6;
+  --ra-surface-glass: rgba(20, 20, 19, 0.03);
+  --ra-surface-glass-hover: rgba(20, 20, 19, 0.065);
+  --ra-surface-stage: #FFFFFF;
+  --ra-surface-grid-bg: #F0EEE6;
+  --ra-header-bg: rgba(250, 249, 245, 0.82);
+  --ra-banner-bg: #F5F4ED;
+
+  /* 暖墨文字阶梯 */
+  --ra-ink-primary: #141413;
+  --ra-ink-secondary: #3D3D3A;
+  --ra-ink-muted: #5E5D59;
+  --ra-ink-quiet: #7A7872;
+
+  /* 暖砂制图发丝线与节点 */
+  --ra-hairline: #E8E6DC;
+  --ra-hairline-strong: #D7D4C7;
+  --ra-node-stroke: #C4C0B2;
+  --ra-node-fill: #FAF9F5;
+  --ra-grid-line: rgba(20, 20, 19, 0.05);
+
+  /* 深墨主药丸 */
+  --ra-primary-bg: #141413;
+  --ra-primary-bg-hover: #2A2A28;
+  --ra-primary-ink: #FAF9F5;
+
+  /* 焦点靛蓝 */
+  --ra-focus: #5E69D1;
+
+  /* 柔和纸面阴影 */
+  --ra-stage-shadow:
+    0 28px 64px -24px rgba(20, 20, 19, 0.14),
+    0 1px 0 0 rgba(255, 255, 255, 0.9) inset;
+  --ra-card-shadow:
+    0 1px 2px rgba(20, 20, 19, 0.03);
+  --ra-tab-active-bg: #FFFFFF;
+  --ra-tab-active-border: #E8E6DC;
+  --ra-badge-bg: #F5F4ED;
+  --ra-dot-live: #1F8A65;
+  --ra-hero-glow: radial-gradient(ellipse 68% 42% at 22% 0%, rgba(20, 20, 19, 0.028), transparent 72%);
+  --ra-stage-vignette: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.55), transparent 68%);
+}
+
+@layer components {
+  /* 根部微弱顶部光晕（克制、非炫彩） */
+  .ra-hero-backdrop {
+    background-image: var(--ra-hero-glow);
+  }
+
+  .ra-landing h1,
+  .ra-landing h2 {
+    text-wrap: balance;
+  }
+
+  /* ── 吸顶毛玻璃导航栏（-webkit- 必须置于标准 backdrop-filter 之前） ── */
+  .ra-sticky-header {
+    background-color: var(--ra-header-bg);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    backdrop-filter: blur(20px) saturate(160%);
+    border-bottom: 1px solid var(--ra-hairline);
+  }
+
+  .ra-top-banner {
+    background-color: var(--ra-banner-bg);
+    border-bottom: 1px solid var(--ra-hairline);
+  }
+
+  /* ── 精密建筑制图版心骨架（1280px 贯穿竖线 + 8px 空心圆节点） ── */
+  .ra-frame-wrap {
+    position: relative;
+    width: 100%;
+    max-width: var(--ra-rail-max);
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  @media (min-width: 1024px) {
+    .ra-blueprint-rails::before,
+    .ra-blueprint-rails::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background-color: var(--ra-hairline);
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .ra-blueprint-rails::before {
+      left: 0;
+    }
+
+    .ra-blueprint-rails::after {
+      right: 0;
+    }
+  }
+
+  .ra-corner-node {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    .ra-corner-node {
+      position: absolute;
+      bottom: -4.5px;
+      display: block;
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background-color: var(--ra-node-fill);
+      border: 1px solid var(--ra-node-stroke);
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    .ra-corner-node--left {
+      left: -3.5px;
+    }
+
+    .ra-corner-node--right {
+      right: -3.5px;
+    }
+  }
+
+  /* ── 药丸主次按钮体系（置于 @layer components，防止覆盖 Tailwind .hidden / .sm:inline-flex 等工具类） ── */
+  .ra-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 9999px;
+    background-color: var(--ra-primary-bg);
+    color: var(--ra-primary-ink);
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color var(--ra-duration) var(--ra-ease),
+      transform var(--ra-duration) var(--ra-ease-out),
+      opacity var(--ra-duration) var(--ra-ease);
+  }
+
+  .ra-btn-primary:hover {
+    background-color: var(--ra-primary-bg-hover);
+  }
+
+  .ra-btn-primary:active {
+    transform: scale(0.98);
+  }
+
+  .ra-btn-glass {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 9999px;
+    background-color: var(--ra-surface-glass);
+    color: var(--ra-ink-primary);
+    border: 1px solid var(--ra-hairline);
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
+    backdrop-filter: blur(12px) saturate(140%);
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color var(--ra-duration) var(--ra-ease),
+      border-color var(--ra-duration) var(--ra-ease),
+      color var(--ra-duration) var(--ra-ease),
+      transform var(--ra-duration) var(--ra-ease-out);
+  }
+
+  .ra-btn-glass:hover {
+    background-color: var(--ra-surface-glass-hover);
+    border-color: var(--ra-hairline-strong);
+  }
+
+  .ra-btn-glass:active {
+    transform: scale(0.98);
+  }
+
+  .ra-btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border-radius: 9999px;
+    color: var(--ra-ink-muted);
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color var(--ra-duration) var(--ra-ease),
+      color var(--ra-duration) var(--ra-ease);
+  }
+
+  .ra-btn-ghost:hover {
+    background-color: var(--ra-surface-glass);
+    color: var(--ra-ink-primary);
+  }
+
+  /* ── 顶栏居中胶囊导航槽 ── */
+  .ra-nav-capsule {
+    border-radius: 9999px;
+    border: 1px solid var(--ra-hairline);
+    background-color: var(--ra-surface-glass);
+  }
+
+  /* ── 28px 大圆角光学舞台与案例卡片 ── */
+  .ra-stage-shell {
+    border-radius: 28px;
+    background-color: var(--ra-surface-stage);
+    border: 1px solid var(--ra-hairline);
+    box-shadow: var(--ra-stage-shadow);
+    overflow: hidden;
+  }
+
+  .ra-stage-topbar {
+    height: 46px;
+    background-color: var(--ra-surface);
+    border-bottom: 1px solid var(--ra-hairline);
+  }
+
+  .ra-case-card {
+    border-radius: 28px;
+    background-color: var(--ra-surface);
+    border: 1px solid var(--ra-hairline);
+    box-shadow: var(--ra-card-shadow);
+    overflow: hidden;
+    transition:
+      border-color 0.2s var(--ra-ease-out),
+      background-color 0.2s var(--ra-ease-out);
+  }
+
+  .ra-case-card:hover {
+    border-color: var(--ra-hairline-strong);
+  }
+
+  /* 40×40px 正交细方格光学展台底面（致敬 Liquid Glass Stage） */
+  .ra-optical-grid {
+    position: relative;
+    background-color: var(--ra-surface-grid-bg);
+    background-image:
+      var(--ra-stage-vignette),
+      linear-gradient(to right, var(--ra-grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--ra-grid-line) 1px, transparent 1px);
+    background-size: 100% 100%, 40px 40px, 40px 40px;
+    background-position: 0 0, -1px -1px, -1px -1px;
+    border-bottom: 1px solid var(--ra-hairline);
+  }
+
+  /* ── 方法论卡片（精密低对比表面） ── */
+  .ra-craft-card {
+    border-radius: 20px;
+    background-color: var(--ra-surface);
+    border: 1px solid var(--ra-hairline);
+    transition:
+      border-color var(--ra-duration) var(--ra-ease-out),
+      background-color var(--ra-duration) var(--ra-ease-out);
+  }
+
+  .ra-craft-card:hover {
+    border-color: var(--ra-hairline-strong);
+    background-color: var(--ra-surface-elevated);
+  }
+
+  /* ── 章节横向分隔线 ── */
+  .ra-section-divider {
+    border-top: 1px solid var(--ra-hairline);
+  }
+
+  .ra-live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background-color: var(--ra-dot-live);
+    animation: ra-live-pulse 2.4s ease-in-out infinite;
+  }
+}
+
+/* 键盘焦点环（Linear Indigo Focus Line） */
+.ra-landing button:focus-visible,
+.ra-landing a:focus-visible {
+  outline: 1.5px solid var(--ra-focus);
+  outline-offset: 2px;
+}
+
+/* ── 实时状态呼吸绿点 ── */
+@keyframes ra-live-pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+}
+
+/* ── 自定义细滚动条 ── */
+.ra-landing::-webkit-scrollbar {
+  width: 8px;
+}
+
+.ra-landing::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.ra-landing::-webkit-scrollbar-thumb {
+  background-color: var(--ra-hairline-strong);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+/* ── 尊重减弱动效偏好 ── */
+@media (prefers-reduced-motion: reduce) {
+  .ra-landing {
+    scroll-behavior: auto;
+  }
+
+  .ra-live-dot {
+    animation: none;
+  }
+
+  .ra-btn-primary,
+  .ra-btn-glass,
+  .ra-btn-ghost,
+  .ra-case-card,
+  .ra-craft-card {
+    transition: none;
+  }
+}

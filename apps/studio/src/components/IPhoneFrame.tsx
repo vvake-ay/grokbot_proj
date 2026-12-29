@@ -10,6 +10,7 @@ export interface IPhoneFrameProps {
   maxHeight: number;
   /** 内部渲染的移动端应用 */
   children: ReactNode;
+  ariaLabel?: string;
   className?: string;
 }
 
@@ -25,6 +26,7 @@ export function IPhoneFrame({
   maxWidth,
   maxHeight,
   children,
+  ariaLabel,
   className = '',
 }: IPhoneFrameProps) {
   const { tx } = useLocale();
@@ -50,9 +52,10 @@ export function IPhoneFrame({
       }}
       data-viewport-scale={scale}
       aria-label={
-        showFrame
+        ariaLabel ??
+        (showFrame
           ? tx('iPhone 16 Pro 实体样机（390×844）', 'iPhone 16 Pro Device Frame (390×844)')
-          : tx('纯净移动端视口（390×844）', 'Clean Mobile Viewport (390×844)')
+          : tx('纯净移动端视口（390×844）', 'Clean Mobile Viewport (390×844)'))
       }
     >
       <div

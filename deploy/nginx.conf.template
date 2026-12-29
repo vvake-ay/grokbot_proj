@@ -52,6 +52,40 @@ server {
         try_files $uri $uri/ /mobile/index.html;
     }
 
+    location = /muse-desktop {
+        return 301 /muse-desktop/;
+    }
+
+    location ^~ /muse-desktop/assets/ {
+        alias /usr/share/nginx/html/muse-desktop/assets/;
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    }
+
+    location ^~ /muse-desktop/ {
+        alias /usr/share/nginx/html/muse-desktop/;
+        try_files $uri $uri/ /muse-desktop/index.html;
+    }
+
+    location = /muse-mobile {
+        return 301 /muse-mobile/;
+    }
+
+    location ^~ /muse-mobile/assets/ {
+        alias /usr/share/nginx/html/muse-mobile/assets/;
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    }
+
+    location ^~ /muse-mobile/ {
+        alias /usr/share/nginx/html/muse-mobile/;
+        try_files $uri $uri/ /muse-mobile/index.html;
+    }
+
     location ^~ /assets/ {
         root /usr/share/nginx/html;
         expires 1y;
